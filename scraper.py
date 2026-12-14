@@ -599,11 +599,11 @@ def search_via_serper_web(keyword, mode="strict"):
         return []
 
     if mode == "strict":
-        query = f"shopee mall official shop {keyword} terjual"
+        query = f'site:shopee.co.id (inurl:"-i." OR inurl:"product/") ("shopee mall" OR "official shop" OR "star+") {keyword}'
     elif mode == "terlaris":
-        query = f"shopee {keyword} terjual original"
+        query = f'site:shopee.co.id (inurl:"-i." OR inurl:"product/") {keyword} terjual'
     else:
-        query = f"shopee {keyword}"
+        query = f'site:shopee.co.id (inurl:"-i." OR inurl:"product/") {keyword}'
 
     url = "https://google.serper.dev/search"
     payload = json.dumps({
