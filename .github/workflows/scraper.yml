@@ -1,0 +1,41 @@
+name: Riset Produk Shopee ke Google Sheets
+
+on:
+  schedule:
+    - cron: '0 13 * * *' # Jalan otomatis jam 20.00 WIB
+    - cron: '0 18 * * *' # Jalan otomatis jam 01.00 WIB
+  workflow_dispatch:     # Bisa dijalankan manual kapan saja
+
+permissions:
+  contents: write
+
+jobs:
+  run-scraper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install duckduckgo-search gspread google-auth
+
+      - name: Jalankan Scraper ke Google Sheets
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: |
+          python scraper_v8.txt
+
+      - name: Simpan Log ke GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add riset_harian.md
+          git commit -m "Update log riset harian" || exit 0
+          git push
