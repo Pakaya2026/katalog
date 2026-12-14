@@ -30,7 +30,7 @@ jobs:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
         run: |
-          python scraper_v8.txt
+          python scraper.py
 
       - name: Simpan Log ke GitHub
         run: |
