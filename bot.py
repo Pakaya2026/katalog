@@ -1,60 +1,1112 @@
-name: Pakaya Auto Affiliate Bot
+import os
+import re
+import json
+import html
+import time
+import random
+import asyncio
+import textwrap
+from urllib.parse import urlparse, unquote
+import requests
+import gspread
+import edge_tts
+import PIL.Image
+from PIL import ImageDraw, ImageFont, ImageFilter
+from moviepy.editor import ImageClip, AudioFileClip, CompositeVideoClip, concatenate_videoclips
+from google.oauth2.service_account import Credentials as ServiceAccountCredentials
+from google.oauth2.credentials import Credentials as UserCredentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
 
-on:
-  workflow_dispatch:
-  schedule:
-    # Jadwal Reguler Harian: 11:30, 16:30, dan 19:30 WIB (UTC+7)
-    - cron: '30 4,9,12 * * *'
-    # Jadwal Ekstra Tanggal Kembar: 08:30 & 21:30 WIB (UTC+7)
-    - cron: '30 1,14 1 1 *'
-    - cron: '30 1,14 2 2 *'
-    - cron: '30 1,14 3 3 *'
-    - cron: '30 1,14 4 4 *'
-    - cron: '30 1,14 5 5 *'
-    - cron: '30 1,14 6 6 *'
-    - cron: '30 1,14 7 7 *'
-    - cron: '30 1,14 8 8 *'
-    - cron: '30 1,14 9 9 *'
-    - cron: '30 1,14 10 10 *'
-    - cron: '30 1,14 11 11 *'
-    - cron: '30 1,14 12 12 *'
+if not hasattr(PIL.Image, "ANTIALIAS"):
+    PIL.Image.ANTIALIAS = PIL.Image.Resampling.LANCZOS
 
-permissions:
-  contents: write
+def clean_text(text):
+    if not text:
+        return ""
+    text = re.sub(r'\[.*?\]', '', text)
+    text = re.sub(r'(?i)mall/star\+.*?(?=\.|!|$)', '', text)
+    text = re.sub(r'(?i)login sekarang.*', '', text)
+    text = re.sub(r'(?i)(cek|klik|buka|lihat)\s+(link\s+)?(di\s+)?deskripsi', 'cek link di bio profil channel ya', text)
+    text = re.sub(r'(?i)\bkeunggulan(?:nya)?\s*[:\-]?\s*', '', text)
+    text = re.sub(r'(?i)\bmanfaat\s+utama\s*[:\-]?\s*', '', text)
+    text = re.sub(r'#\w+', '', text)
+    text = re.sub(r'[⭐★<>]', '', text)
+    text = re.sub(r'\s+', ' ', text).strip(" -.,!")
+    return text
 
-jobs:
-  run-bot:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install Libraries
-        run: |
-          pip install gspread edge-tts moviepy==1.0.3 Pillow requests google-auth google-api-python-client
-      - name: Run Bot from Google Sheets & Multi-Platform Upload
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
-          GOOGLE_SHEET_URL: ${{ secrets.GOOGLE_SHEET_URL }}
-          GSHEET_CREDENTIALS_JSON: ${{ secrets.GSHEET_CREDENTIALS_JSON }}
-          CATALOG_PUBLIC_URL: ${{ secrets.CATALOG_PUBLIC_URL }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
-          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
-          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: python bot.py
-      - name: Simpan Katalog index.html ke Repo (GitHub Pages)
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --staged --quiet || git commit -m "Update katalog produk otomatis"
-          git pull --rebase || true
-          git push
+def extract_catalog_number(prod_id, fallback_idx=1):
+    match = re.search(r'(\d+)', str(prod_id))
+    if match:
+        return match.group(1).zfill(3)
+    return f"{fallback_idx:03d}"
+
+def get_next_sequential_catalog_number(all_sheet_rows, col_map):
+    max_num = 0
+    id_col = col_map["id"]
+    for row in all_sheet_rows[1:]:
+        if id_col < len(row):
+            raw_id = row[id_col].strip()
+            match = re.search(r'(\d+)', raw_id)
+            if match:
+                val = int(match.group(1))
+                if val > max_num:
+                    max_num = val
+    return f"{max_num + 1:03d}"
+
+def sort_and_tidy_sheet_rows(sheet, all_sheet_rows, col_map):
+    if len(all_sheet_rows) <= 2:
+        return all_sheet_rows
+
+    header = all_sheet_rows[0]
+    num_cols = len(header)
+    data_rows = []
+
+    for orig_idx, row in enumerate(all_sheet_rows[1:]):
+        padded = list(row) + [""] * max(0, num_cols - len(row))
+        data_rows.append((orig_idx, padded))
+
+    st_col = col_map["status"]
+    id_col = col_map["id"]
+
+    def sort_key(item):
+        orig_idx, row = item
+        status_val = row[st_col].strip().lower() if st_col < len(row) else ""
+        id_val = row[id_col].strip() if id_col < len(row) else ""
+
+        match = re.search(r'(\d+)', id_val)
+        id_num = int(match.group(1)) if match else 999999999
+
+        if status_val == "uploaded":
+            group_rank = 0
+            sub_rank = id_num
+        elif status_val == "ready":
+            group_rank = 1
+            sub_rank = orig_idx
+        elif status_val == "draft" or status_val == "":
+            group_rank = 2
+            sub_rank = orig_idx
+        elif status_val == "skip":
+            group_rank = 3
+            sub_rank = orig_idx
+        else:
+            group_rank = 4
+            sub_rank = orig_idx
+
+        return (group_rank, sub_rank, orig_idx)
+
+    sorted_items = sorted(data_rows, key=sort_key)
+    sorted_rows_only = [item[1] for item in sorted_items]
+    new_all_rows = [header] + sorted_rows_only
+
+    if new_all_rows != all_sheet_rows:
+        sheet.update("A2", sorted_rows_only, value_input_option="USER_ENTERED")
+        print("Susunan baris Google Sheets berhasil dirapikan (Uploaded -> Ready -> Draft -> Skip).")
+    else:
+        print("Susunan baris Google Sheets sudah rapi.")
+
+    return new_all_rows
+
+def clean_truncated_product_title(raw_title):
+    if not raw_title:
+        return ""
+    text = raw_title.strip()
+    is_truncated = bool(re.search(r'(\.\.\.|…)\s*$', text))
+    text = re.sub(r'(\.\.\.|…)+\s*$', '', text).strip()
+
+    if is_truncated:
+        words = text.split()
+        if len(words) > 2:
+            words.pop()
+            if words and (words[-1].isdigit() or words[-1].upper() in [
+                "LD", "PB", "SIZE", "UK", "UKURAN", "DAN", "YG", "YANG", "UNTUK", "DI", "KE"
+            ]):
+                words.pop()
+            text = " ".join(words)
+
+    text = re.sub(r'(?i)^(jual|beli|harga|promo|diskon)\s+', '', text)
+    text = re.sub(r'(?i)\s*(\|\s*shopee indonesia|-\s*shopee indonesia|\|\s*shopee)$', '', text)
+    text = clean_text(text)
+    text = re.sub(r'(?i)\b(cod|bayar di tempat|termurah|terlaris|best seller|free ongkir|gratis ongkir|bisa cod)\b', '', text)
+    text = re.sub(r'\s+', ' ', text).strip(" -.,/|")
+
+    if text.isupper():
+        text = text.title()
+
+    return text
+
+def extract_title_from_shopee_url_slug(url):
+    if not url:
+        return ""
+    try:
+        parsed = urlparse(url)
+        path = unquote(parsed.path).strip("/")
+        slug_match = re.match(r'^(.+?)-i\.\d+\.\d+$', path)
+        if slug_match:
+            raw_slug = slug_match.group(1)
+            words = re.sub(r'[-_]+', ' ', raw_slug).strip()
+            cleaned = clean_truncated_product_title(words)
+            if len(cleaned) >= 6:
+                return cleaned[:90]
+    except Exception:
+        pass
+    return ""
+
+def load_bold_font(size):
+    for path in [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "arialbd.ttf"
+    ]:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+def draw_centered_text(draw, text, center_x, center_y, font, fill, stroke_width=0, stroke_fill=None):
+    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
+    text_w = bbox[2] - bbox[0]
+    text_h = bbox[3] - bbox[1]
+    x = center_x - (text_w / 2) - bbox[0]
+    y = center_y - (text_h / 2) - bbox[1]
+    draw.text((x, y), text, fill=fill, font=font, stroke_width=stroke_width, stroke_fill=stroke_fill)
+
+def draw_centered_multiline(draw, text, center_x, top_y, font, fill, line_spacing=14, stroke_width=0, stroke_fill=None):
+    lines = text.split("\n")
+    curr_y = top_y
+    for line in lines:
+        bbox = draw.textbbox((0, 0), line, font=font, stroke_width=stroke_width)
+        line_w = bbox[2] - bbox[0]
+        line_h = bbox[3] - bbox[1]
+        x = center_x - (line_w / 2) - bbox[0]
+        draw.text((x, curr_y - bbox[1]), line, fill=fill, font=font, stroke_width=stroke_width, stroke_fill=stroke_fill)
+        curr_y += line_h + line_spacing
+    return curr_y - top_y
+
+def draw_auto_fit_pill_button(draw, text, center_x, center_y, start_font_size=42, max_box_width=920, pad_x=56, pad_y=26, fill=(238, 77, 45, 250)):
+    font_size = start_font_size
+    font = load_bold_font(font_size)
+    stroke_w = 2
+
+    while font_size >= 26:
+        font = load_bold_font(font_size)
+        bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_w)
+        text_w = bbox[2] - bbox[0]
+        if text_w + (pad_x * 2) <= max_box_width:
+            break
+        font_size -= 2
+
+    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_w)
+    text_w = bbox[2] - bbox[0]
+    text_h = bbox[3] - bbox[1]
+
+    box_w = min(max_box_width, text_w + (pad_x * 2))
+    box_h = text_h + (pad_y * 2)
+
+    x1 = int(center_x - box_w / 2)
+    y1 = int(center_y - box_h / 2)
+    x2 = int(center_x + box_w / 2)
+    y2 = int(center_y + box_h / 2)
+
+    draw.rounded_rectangle(
+        [x1, y1, x2, y2],
+        radius=int(box_h / 2),
+        fill=fill,
+        outline=(255, 255, 255, 235),
+        width=4
+    )
+    draw_centered_text(
+        draw,
+        text,
+        center_x,
+        center_y,
+        font,
+        (255, 255, 255, 255),
+        stroke_width=stroke_w,
+        stroke_fill=(135, 28, 8, 255)
+    )
+
+def split_narration_chunks(narration_text, max_chars_per_chunk=52):
+    raw_sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', narration_text) if s.strip()]
+    if not raw_sentences:
+        raw_sentences = [narration_text.strip()]
+
+    chunks = []
+    for sent in raw_sentences:
+        if len(sent) <= max_chars_per_chunk:
+            chunks.append(sent)
+        else:
+            words = sent.split()
+            curr = []
+            curr_len = 0
+            for w in words:
+                if curr and curr_len + len(w) + 1 > max_chars_per_chunk:
+                    chunks.append(" ".join(curr))
+                    curr = [w]
+                    curr_len = len(w)
+                else:
+                    curr.append(w)
+                    curr_len += len(w) + (1 if curr_len > 0 else 0)
+            if curr:
+                chunks.append(" ".join(curr))
+    return chunks if chunks else [narration_text]
+
+def pick_best_affiliate_link(raw_cell):
+    if not raw_cell:
+        return ""
+    lines = [line.strip() for line in raw_cell.splitlines() if line.strip().startswith("http")]
+    if not lines:
+        return ""
+    for ln in lines:
+        if any(domain in ln.lower() for domain in ["s.shopee.co.id", "shope.ee", "shp.ee"]):
+            return ln
+    for ln in lines:
+        if "affiliate.shopee.co.id/offer/custom_link" not in ln.lower():
+            return ln
+    return ""
+
+def pick_all_valid_urls(raw_cell, max_items=6):
+    if not raw_cell:
+        return []
+    urls = []
+    seen = set()
+    for line in re.split(r'[\r\n]+', raw_cell):
+        val = line.strip()
+        if val.startswith("http") and val not in seen:
+            seen.add(val)
+            urls.append(val)
+            if len(urls) >= max_items:
+                break
+    return urls
+
+def pick_first_valid_url(raw_cell):
+    urls = pick_all_valid_urls(raw_cell, max_items=1)
+    return urls[0] if urls else ""
+
+def auto_fetch_shopee_metadata(urls_to_try):
+    meta = {"title": "", "image": "", "price": ""}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8"
+    }
+
+    for target_url in urls_to_try:
+        if not target_url or not target_url.startswith("http"):
+            continue
+
+        if not meta["title"]:
+            slug_title = extract_title_from_shopee_url_slug(target_url)
+            if slug_title:
+                meta["title"] = slug_title
+
+        try:
+            resp = requests.get(target_url, headers=headers, timeout=12, allow_redirects=True)
+            final_url = resp.url or target_url
+            if not meta["title"]:
+                slug_title = extract_title_from_shopee_url_slug(final_url)
+                if slug_title:
+                    meta["title"] = slug_title
+
+            html_text = resp.text[:75000]
+
+            if not meta["title"]:
+                og_t = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', html_text, re.IGNORECASE)
+                if not og_t:
+                    og_t = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']', html_text, re.IGNORECASE)
+                if not og_t:
+                    og_t = re.search(r'<title[^>]*>([^<]+)</title>', html_text, re.IGNORECASE)
+                if og_t:
+                    cand_title = clean_truncated_product_title(html.unescape(og_t.group(1)))
+                    if cand_title and "login" not in cand_title.lower() and "shopee indonesia" != cand_title.lower():
+                        meta["title"] = cand_title[:90]
+
+            if not meta["image"]:
+                og_i = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\'](https?://[^"\']+)["\']', html_text, re.IGNORECASE)
+                if not og_i:
+                    og_i = re.search(r'<meta[^>]+content=["\'](https?://[^"\']+)["\'][^>]+property=["\']og:image["\']', html_text, re.IGNORECASE)
+                if og_i:
+                    img_url = og_i.group(1).strip()
+                    if "susercontent.com" in img_url or img_url.startswith("http"):
+                        meta["image"] = img_url
+                if not meta["image"]:
+                    suser_m = re.search(r'(https://down-[a-z]+\.img\.susercontent\.com/file/[a-zA-Z0-9_-]+(?:\.webp)?)', html_text)
+                    if suser_m:
+                        meta["image"] = suser_m.group(1)
+
+            if not meta["price"]:
+                pr_m = re.search(r'(Rp\s?\d{1,3}(?:[.,]\d{3})+)', html_text)
+                if pr_m:
+                    meta["price"] = pr_m.group(1).strip()
+
+            if meta["title"] and meta["image"]:
+                break
+        except Exception as e:
+            print(f"[INFO] Auto-fetch metadata dilewati untuk {target_url[:40]}: {e}")
+
+    return meta
+
+def get_column_map(header_row):
+    default_map = {
+        "id": 0,
+        "nama_produk": 1,
+        "keunggulan": 2,
+        "harga_promo": 3,
+        "link_toko": 4,
+        "link_affiliate": 5,
+        "image_url": 6,
+        "status": 7
+    }
+    col_map = default_map.copy()
+    for idx, raw_name in enumerate(header_row):
+        name = raw_name.strip().lower()
+        if name in col_map:
+            col_map[name] = idx
+    return col_map
+
+def build_fallback_hook_and_script(nama_produk, keunggulan):
+    nama_pendek = " ".join(nama_produk.split()[:4]) if nama_produk else "produk pilihan ini"
+    lower_all = f"{nama_produk} {keunggulan}".lower()
+    info_tambahan = keunggulan if len(keunggulan) > 10 else "Dipakainya nyaman banget dan kualitasnya rapi"
+
+    if any(k in lower_all for k in ["jas hujan", "mantel", "raincoat", "rembes", "axio", "rosida", "elephant"]):
+        hook_text = "STOP BELI JAS HUJAN YANG GAMPANG REMBES!"
+        hook_voice = "Stop beli jas hujan sembarangan kalau masih sering tembus pas hujan deras."
+    elif any(k in lower_all for k in ["gamis", "dress", "tunik", "koko", "lebaran", "syari", "crinkle", "airflow", "one set"]):
+        hook_text = "OUTFIT LEBARAN MEWAH GAK HARUS MAHAL!"
+        hook_voice = "Buat yang lagi cari outfit lebaran tapi gak mau kelihatan pasaran."
+    elif any(k in lower_all for k in ["sunscreen", "serum", "moisturizer", "toner", "skincare", "spf", "ceramide", "wajah"]):
+        hook_text = "NYESEL BARU TAU ADA YANG SE-NGARUH INI!"
+        hook_voice = "Jujur nyesel banget baru tau ada skincare yang se-ngaruh ini di kulit."
+    else:
+        hook_text = random.choice([
+            "KENAPA BARU TAU BARANG INI SEKARANG?!",
+            "YANG SERING NYESEL SALAH BELI, WAJIB TAU!",
+            "BARANG SE-KEPAKE INI JARANG YANG BAHAS!"
+        ])
+        hook_voice = f"Jujur kenapa baru tau ada {nama_pendek} yang se-kepake ini."
+
+    return {
+        "hook_layar": hook_text,
+        "judul": f"{hook_text.title()[:42]} #shorts",
+        "narasi": f"{hook_voice} {info_tambahan}. Yang mau samaan, cek link katalog di bio profil channel ya.",
+        "deskripsi": f"Awalnya cuma iseng coba {nama_produk or 'produk ini'}, ternyata kepake banget buat harian. {info_tambahan}.",
+        "threads_post": f"{hook_voice}\n\n{info_tambahan}. Yang lagi nyari barang serupa, langsung cek di sini aja 👇"
+    }
+
+def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
+    items = []
+    for idx, row in enumerate(all_sheet_rows[1:], start=2):
+        def cell_val(key):
+            c_idx = col_map[key]
+            return row[c_idx].strip() if c_idx < len(row) else ""
+
+        st = cell_val("status").lower()
+        aff = pick_best_affiliate_link(cell_val("link_affiliate"))
+        if st in ["uploaded", "ready"] and aff.startswith("http"):
+            no_kat = extract_catalog_number(cell_val("id"), idx - 1)
+            nama = clean_truncated_product_title(cell_val("nama_produk")) or f"Produk Pilihan #{no_kat}"
+            harga = cell_val("harga_promo")
+            img = pick_first_valid_url(cell_val("image_url"))
+            items.append({
+                "row_idx": idx,
+                "no_int": int(no_kat) if no_kat.isdigit() else idx,
+                "no": no_kat,
+                "nama": nama,
+                "harga": harga,
+                "link": aff,
+                "img": img
+            })
+
+    items.sort(key=lambda x: x["no_int"], reverse=True)
+
+    cards_html = []
+    for it in items:
+        safe_no = html.escape(it["no"])
+        safe_nama = html.escape(it["nama"])
+        safe_harga = html.escape(it["harga"]) if it["harga"] else "Cek harga promo di Shopee"
+        safe_link = html.escape(it["link"], quote=True)
+        safe_img = html.escape(it["img"], quote=True)
+        search_attr = html.escape(f"{it['no']} {it['nama']}".lower(), quote=True)
+
+        img_tag = (
+            f'<img src="{safe_img}" alt="{safe_nama}" loading="lazy">'
+            if safe_img else
+            '<div class="no-img">Produk Pilihan</div>'
+        )
+
+        card = f"""
+        <article class="card" data-search="{search_attr}">
+            <div class="thumb">
+                <span class="badge">#{safe_no}</span>
+                {img_tag}
+            </div>
+            <div class="info">
+                <h2>{safe_nama}</h2>
+                <p class="price">{safe_harga}</p>
+                <a class="btn" href="{safe_link}" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
+            </div>
+        </article>
+        """
+        cards_html.append(card)
+
+    html_doc = f"""<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Produk Pilihan</title>
+    <style>
+        :root {{
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #ee4d2d;
+            --accent-hover: #d73d1e;
+            --badge: #facc15;
+        }}
+        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+        body {{ background: var(--bg); color: var(--text); padding: 20px 16px 48px; }}
+        .container {{ max-width: 680px; margin: 0 auto; }}
+        header {{ text-align: center; margin-bottom: 20px; }}
+        header h1 {{ font-size: 1.45rem; margin-bottom: 6px; }}
+        header p {{ color: var(--muted); font-size: 0.9rem; }}
+        .search-box {{ margin-bottom: 20px; }}
+        .search-box input {{
+            width: 100%; padding: 13px 16px; border-radius: 12px; border: 1px solid #334155;
+            background: var(--card); color: var(--text); font-size: 0.95rem; outline: none;
+        }}
+        .search-box input:focus {{ border-color: var(--accent); }}
+        .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }}
+        .card {{
+            background: var(--card); border-radius: 14px; overflow: hidden;
+            border: 1px solid #334155; display: flex; flex-direction: column;
+        }}
+        .thumb {{ position: relative; width: 100%; aspect-ratio: 1 / 1; background: #0b1120; }}
+        .thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+        .no-img {{ width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); }}
+        .badge {{
+            position: absolute; top: 10px; left: 10px; background: var(--badge); color: #0f172a;
+            font-weight: 800; font-size: 0.85rem; padding: 4px 10px; border-radius: 8px;
+        }}
+        .info {{ padding: 14px; display: flex; flex-direction: column; flex: 1; }}
+        .info h2 {{ font-size: 0.98rem; line-height: 1.4; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+        .price {{ color: #38bdf8; font-weight: 700; font-size: 0.9rem; margin-bottom: 12px; }}
+        .btn {{
+            margin-top: auto; display: block; text-align: center; background: var(--accent);
+            color: #fff; text-decoration: none; font-weight: 700; padding: 11px 14px;
+            border-radius: 10px; transition: background 0.2s;
+        }}
+        .btn:hover {{ background: var(--accent-hover); }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Katalog Produk Pilihan</h1>
+            <p>Ketik nomor (#) atau nama barang dari video untuk langsung ke Shopee</p>
+        </header>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari nomor (misal: 015) atau nama produk..." onkeyup="filterCards()">
+        </div>
+        <main class="grid" id="productGrid">
+            {"".join(cards_html)}
+        </main>
+    </div>
+    <script>
+        function filterCards() {{
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(c => {{
+                const text = c.getAttribute('data-search') || '';
+                c.style.display = text.includes(q) ? 'flex' : 'none';
+            }});
+        }}
+    </script>
+</body>
+</html>
+"""
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(html_doc)
+    print(f"Halaman katalog web '{output_path}' berhasil diperbarui ({len(items)} produk aktif).")
+
+def generate_ai_script(nama_produk, keunggulan, harga_promo, no_katalog):
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    fallback = build_fallback_hook_and_script(nama_produk, keunggulan)
+    if not api_key:
+        return fallback
+
+    prompt = f"""
+Kamu adalah kreator TikTok & YouTube Shorts Indonesia yang jago bikin konten FOMO dan tinggi klik tanpa terlihat seperti iklan kaku.
+Buat naskah dari data produk berikut:
+- Nomor Katalog: #{no_katalog}
+- Nama Produk: {nama_produk}
+- Keunggulan/Fakta: {keunggulan or 'Kualitas bagus, praktis, dan banyak dicari pembeli'}
+
+ATURAN WAJIB:
+1. "hook_layar": maksimal 6 kata HURUF KAPITAL yang bikin orang berhenti scroll (contoh: "STOP BELI JAS HUJAN GAMPANG REMBES!").
+2. "judul": maksimal 45 karakter, natural, diakhiri #shorts.
+3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 35 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil channel. DILARANG pakai kata "keunggulan", "fitur", "promo", "diskon", atau menyebut kode produk.
+4. "deskripsi": 2 kalimat cerita singkat pengalaman pakai produk ini (tanpa menyebut harga).
+5. "threads_post": 2 paragraf singkat gaya bercerita untuk Threads (tanpa link di dalamnya).
+
+Balas HANYA JSON valid:
+{{
+  "hook_layar": "...",
+  "judul": "...",
+  "narasi": "...",
+  "deskripsi": "...",
+  "threads_post": "..."
+}}
+"""
+    try:
+        resp = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "llama-3.3-70b-versatile",
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.75,
+                "response_format": {"type": "json_object"}
+            },
+            timeout=20
+        )
+        if resp.status_code == 200:
+            content = resp.json()["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            return {
+                "hook_layar": clean_text(parsed.get("hook_layar", fallback["hook_layar"])).upper()[:42],
+                "judul": clean_text(parsed.get("judul", fallback["judul"]))[:55],
+                "narasi": clean_text(parsed.get("narasi", fallback["narasi"])),
+                "deskripsi": clean_text(parsed.get("deskripsi", fallback["deskripsi"])),
+                "threads_post": parsed.get("threads_post", fallback["threads_post"]).strip()
+            }
+    except Exception as e:
+        print(f"[INFO] Fallback script aktif karena Groq error: {e}")
+    return fallback
+
+async def generate_tts_audio(text, out_path="narasi.mp3"):
+    communicate = edge_tts.Communicate(text, voice="id-ID-GadisNeural", rate="+6%")
+    await communicate.save(out_path)
+
+def download_product_images(image_urls, prefix="prod_img"):
+    local_paths = []
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    }
+    for idx, url in enumerate(image_urls):
+        if not url or not url.startswith("http"):
+            continue
+        out_path = f"{prefix}_{idx}.jpg"
+        try:
+            r = requests.get(url, headers=headers, timeout=15)
+            if r.status_code == 200 and len(r.content) > 1500:
+                with open(out_path, "wb") as f:
+                    f.write(r.content)
+                img = PIL.Image.open(out_path).convert("RGB")
+                img.save(out_path, "JPEG", quality=92)
+                local_paths.append(out_path)
+        except Exception as e:
+            print(f"[INFO] Gagal unduh gambar #{idx+1}: {e}")
+    return local_paths
+
+def create_slide_image(img_path, hook_text, no_katalog, slide_idx, total_slides, out_path):
+    W, H = 1080, 1920
+    canvas = PIL.Image.new("RGBA", (W, H), (15, 23, 42, 255))
+
+    if img_path and os.path.exists(img_path):
+        try:
+            src = PIL.Image.open(img_path).convert("RGBA")
+            bg = src.resize((W, H), PIL.Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(28))
+            dark_overlay = PIL.Image.new("RGBA", (W, H), (10, 15, 30, 165))
+            canvas = PIL.Image.alpha_composite(bg, dark_overlay)
+
+            card_size = 900
+            fg = src.copy()
+            fg.thumbnail((card_size, card_size), PIL.Image.Resampling.LANCZOS)
+            fw, fh = fg.size
+            fx = (W - fw) // 2
+            fy = 365 + (card_size - fh) // 2
+
+            frame = PIL.Image.new("RGBA", (fw + 16, fh + 16), (255, 255, 255, 240))
+            canvas.paste(frame, (fx - 8, fy - 8))
+            canvas.paste(fg, (fx, fy))
+        except Exception:
+            pass
+
+    draw = ImageDraw.Draw(canvas)
+
+    banner_x1, banner_y1, banner_x2, banner_y2 = 60, 110, W - 60, 315
+    draw.rounded_rectangle(
+        [banner_x1, banner_y1, banner_x2, banner_y2],
+        radius=28,
+        fill=(250, 204, 21, 250),
+        outline=(255, 255, 255, 255),
+        width=4
+    )
+    hook_wrapped = textwrap.fill(hook_text.upper(), width=24)
+    hook_font = load_bold_font(46)
+    lines = hook_wrapped.split("\n")
+    total_h = len(lines) * 56
+    start_y = banner_y1 + ((banner_y2 - banner_y1) - total_h) // 2
+    draw_centered_multiline(draw, hook_wrapped, W // 2, start_y, hook_font, (15, 23, 42, 255), line_spacing=10)
+
+    if total_slides > 1:
+        dot_radius = 8
+        gap = 28
+        total_dots_w = (total_slides * dot_radius * 2) + ((total_slides - 1) * (gap - dot_radius * 2))
+        start_dot_x = (W - total_dots_w) // 2
+        dot_y = 1305
+        for i in range(total_slides):
+            cx = start_dot_x + i * gap + dot_radius
+            fill_dot = (250, 204, 21, 255) if i == slide_idx else (255, 255, 255, 110)
+            draw.ellipse([cx - dot_radius, dot_y - dot_radius, cx + dot_radius, dot_y + dot_radius], fill=fill_dot)
+
+    draw_auto_fit_pill_button(
+        draw,
+        f"Cek detail produk #{no_katalog}",
+        W // 2,
+        1645,
+        start_font_size=42,
+        max_box_width=900,
+        pad_x=54,
+        pad_y=26
+    )
+
+    canvas.convert("RGB").save(out_path, "JPEG", quality=92)
+    return out_path
+
+def create_subtitle_overlay(text_chunk, out_path):
+    W, H = 1080, 1920
+    overlay = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    wrapped = textwrap.fill(text_chunk, width=30)
+    lines = wrapped.split("\n")[:2]
+    wrapped_2lines = "\n".join(lines)
+
+    sub_font = load_bold_font(40)
+    line_heights = []
+    max_w = 0
+    for ln in lines:
+        bbox = draw.textbbox((0, 0), ln, font=sub_font, stroke_width=2)
+        max_w = max(max_w, bbox[2] - bbox[0])
+        line_heights.append(bbox[3] - bbox[1])
+
+    box_w = min(960, max_w + 68)
+    box_h = sum(line_heights) + (len(lines) - 1) * 12 + 40
+    center_y = 1445
+    x1 = (W - box_w) // 2
+    y1 = center_y - box_h // 2
+    x2 = x1 + box_w
+    y2 = y1 + box_h
+
+    draw.rounded_rectangle(
+        [x1, y1, x2, y2],
+        radius=22,
+        fill=(10, 15, 28, 225),
+        outline=(255, 255, 255, 160),
+        width=2
+    )
+    draw_centered_multiline(
+        draw,
+        wrapped_2lines,
+        W // 2,
+        y1 + 20,
+        sub_font,
+        (255, 255, 255, 255),
+        line_spacing=12,
+        stroke_width=2,
+        stroke_fill=(0, 0, 0, 255)
+    )
+    overlay.save(out_path, "PNG")
+    return out_path
+
+def build_vertical_video(image_paths, audio_path, script_data, no_katalog, out_video="output.mp4"):
+    audio_clip = AudioFileClip(audio_path)
+    total_dur = max(audio_clip.duration + 0.4, 5.0)
+
+    slides_source = image_paths if image_paths else [None]
+    num_slides = len(slides_source)
+    slide_dur = total_dur / num_slides
+
+    slide_clips = []
+    temp_files = []
+    for idx, img_p in enumerate(slides_source):
+        slide_img = create_slide_image(
+            img_p,
+            script_data["hook_layar"],
+            no_katalog,
+            idx,
+            num_slides,
+            f"slide_frame_{idx}.jpg"
+        )
+        temp_files.append(slide_img)
+        clip = ImageClip(slide_img).set_duration(slide_dur)
+        slide_clips.append(clip)
+
+    bg_video = concatenate_videoclips(slide_clips, method="compose")
+
+    chunks = split_narration_chunks(script_data["narasi"], max_chars_per_chunk=52)
+    total_chars = sum(max(len(c), 1) for c in chunks)
+    gap = 0.06
+    usable_dur = max(total_dur - (gap * len(chunks)), 1.0)
+
+    sub_clips = []
+    curr_t = 0.0
+    for idx, ch in enumerate(chunks):
+        ch_dur = (max(len(ch), 1) / total_chars) * usable_dur
+        if ch_dur < 0.45:
+            ch_dur = 0.45
+        if curr_t + ch_dur > total_dur:
+            ch_dur = max(total_dur - curr_t, 0.2)
+        if ch_dur <= 0.15:
+            break
+
+        sub_png = create_subtitle_overlay(ch, f"sub_overlay_{idx}.png")
+        temp_files.append(sub_png)
+        s_clip = ImageClip(sub_png).set_start(curr_t).set_duration(ch_dur)
+        sub_clips.append(s_clip)
+        curr_t += ch_dur + gap
+
+    final_video = CompositeVideoClip([bg_video] + sub_clips).set_audio(audio_clip)
+    final_video.write_videofile(
+        out_video,
+        fps=24,
+        codec="libx264",
+        audio_codec="aac",
+        preset="ultrafast",
+        threads=2,
+        logger=None
+    )
+    audio_clip.close()
+    final_video.close()
+
+    for tf in temp_files:
+        try:
+            if os.path.exists(tf):
+                os.remove(tf)
+        except Exception:
+            pass
+    return out_video
+
+def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
+    token_raw = os.environ.get("YOUTUBE_TOKEN_JSON", "").strip()
+    if not token_raw:
+        print("[SKIP YOUTUBE] YOUTUBE_TOKEN_JSON kosong.")
+        return ""
+
+    token_info = json.loads(token_raw)
+    creds = UserCredentials.from_authorized_user_info(token_info)
+    youtube = build("youtube", "v3", credentials=creds)
+
+    bio_hint = f"Link Katalog (#{no_katalog}): {catalog_url}" if catalog_url else f"Cek link katalog di Bio Profil Channel (cari nomor #{no_katalog})"
+    desc_text = (
+        f"{script_data['deskripsi']}\n\n"
+        f"Nomor Produk: #{no_katalog}\n"
+        f"{bio_hint}\n\n"
+        f"#shorts #racunshopee #rekomendasiproduk"
+    )
+
+    body = {
+        "snippet": {
+            "title": script_data["judul"],
+            "description": desc_text,
+            "tags": ["shorts", "racunshopee", "shopeehaul", f"produk{no_katalog}"],
+            "categoryId": "22"
+        },
+        "status": {
+            "privacyStatus": "public",
+            "selfDeclaredMadeForKids": False
+        }
+    }
+
+    media = MediaFileUpload(video_path, chunksize=-1, resumable=True, mimetype="video/mp4")
+    req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = req.execute()
+    video_id = response.get("id", "")
+    yt_url = f"https://youtube.com/shorts/{video_id}" if video_id else ""
+    print(f"[YOUTUBE] Berhasil upload: {yt_url}")
+
+    if video_id:
+        try:
+            comment_body = {
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {
+                            "textOriginal": f"Mau samaan barangnya? Cek nomor #{no_katalog} lewat link katalog di Bio Profil Channel ya!"
+                        }
+                    }
+                }
+            }
+            youtube.commentThreads().insert(part="snippet", body=comment_body).execute()
+        except Exception as ce:
+            print(f"[INFO] Komentar pertama YouTube dilewati: {ce}")
+
+    return yt_url
+
+def upload_to_telegram(video_path, script_data, no_katalog, affiliate_link):
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not bot_token or not chat_id:
+        print("[SKIP TELEGRAM] Secret belum diisi.")
+        return
+
+    caption = f"#{no_katalog} | {script_data['deskripsi']}\n\nKlik tombol di bawah untuk langsung cek di Shopee 👇"
+    reply_markup = json.dumps({
+        "inline_keyboard": [[{"text": "🛒 Beli di Shopee", "url": affiliate_link}]]
+    })
+    try:
+        with open(video_path, "rb") as vf:
+            r = requests.post(
+                f"https://api.telegram.org/bot{bot_token}/sendVideo",
+                data={"chat_id": chat_id, "caption": caption, "reply_markup": reply_markup},
+                files={"video": vf},
+                timeout=45
+            )
+        print(f"[TELEGRAM] Status: {r.status_code}")
+    except Exception as e:
+        print(f"[TELEGRAM ERR] {e}")
+
+def upload_to_discord(video_path, script_data, no_katalog, affiliate_link):
+    webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not webhook:
+        print("[SKIP DISCORD] Secret belum diisi.")
+        return
+    try:
+        content = f"**#{no_katalog}** — {script_data['deskripsi']}\n🛒 Beli di Shopee: {affiliate_link}"
+        with open(video_path, "rb") as vf:
+            r = requests.post(webhook, data={"content": content}, files={"file": ("video.mp4", vf, "video/mp4")}, timeout=45)
+        print(f"[DISCORD] Status: {r.status_code}")
+    except Exception as e:
+        print(f"[DISCORD ERR] {e}")
+
+def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link):
+    page_id = os.environ.get("FB_PAGE_ID", "").strip()
+    token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "").strip()
+    if not page_id or not token:
+        print("[SKIP FACEBOOK] Secret belum diisi.")
+        return
+    try:
+        desc = f"{script_data['deskripsi']}\n\nCek produk #{no_katalog} di komentar pertama 👇"
+        with open(video_path, "rb") as vf:
+            r = requests.post(
+                f"https://graph-video.facebook.com/v19.0/{page_id}/videos",
+                data={"access_token": token, "description": desc},
+                files={"source": vf},
+                timeout=60
+            )
+        res = r.json()
+        vid_id = res.get("id")
+        print(f"[FACEBOOK] Status: {r.status_code} | ID: {vid_id}")
+        if vid_id and affiliate_link:
+            requests.post(
+                f"https://graph.facebook.com/v19.0/{vid_id}/comments",
+                data={"access_token": token, "message": f"Beli produk #{no_katalog} di sini: {affiliate_link}"},
+                timeout=20
+            )
+    except Exception as e:
+        print(f"[FACEBOOK ERR] {e}")
+
+def upload_to_threads(image_url, script_data, no_katalog, affiliate_link):
+    user_id = os.environ.get("THREADS_USER_ID", "").strip()
+    token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
+    if not user_id or not token:
+        print("[SKIP THREADS] Secret belum diisi.")
+        return
+    try:
+        text_post = f"{script_data['threads_post']}\n\nProduk #{no_katalog}: {affiliate_link}"
+        payload = {"access_token": token, "text": text_post}
+        if image_url:
+            payload["media_type"] = "IMAGE"
+            payload["image_url"] = image_url
+        else:
+            payload["media_type"] = "TEXT"
+
+        c_res = requests.post(f"https://graph.threads.net/v1.0/{user_id}/threads", data=payload, timeout=30).json()
+        creation_id = c_res.get("id")
+        if creation_id:
+            time.sleep(3)
+            p_res = requests.post(
+                f"https://graph.threads.net/v1.0/{user_id}/threads_publish",
+                data={"access_token": token, "creation_id": creation_id},
+                timeout=30
+            )
+            print(f"[THREADS] Status: {p_res.status_code}")
+    except Exception as e:
+        print(f"[THREADS ERR] {e}")
+
+def upload_to_instagram_reels(video_path, script_data, no_katalog, catalog_url):
+    ig_id = os.environ.get("IG_USER_ID", "").strip()
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not ig_id or not token:
+        print("[SKIP INSTAGRAM] Secret belum diisi.")
+        return
+    try:
+        with open(video_path, "rb") as vf:
+            up = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": vf}, timeout=45).json()
+        raw_tmp = up.get("data", {}).get("url", "")
+        if not raw_tmp:
+            return
+        direct_vid_url = raw_tmp.replace("tmpfiles.org/", "tmpfiles.org/dl/")
+        caption = f"{script_data['deskripsi']}\n\nCari nomor #{no_katalog} lewat link katalog di Bio! {catalog_url}"
+        c_res = requests.post(
+            f"https://graph.facebook.com/v19.0/{ig_id}/media",
+            data={"access_token": token, "media_type": "REELS", "video_url": direct_vid_url, "caption": caption},
+            timeout=30
+        ).json()
+        creation_id = c_res.get("id")
+        if creation_id:
+            for _ in range(12):
+                time.sleep(5)
+                st = requests.get(
+                    f"https://graph.facebook.com/v19.0/{creation_id}",
+                    params={"access_token": token, "fields": "status_code"},
+                    timeout=15
+                ).json().get("status_code")
+                if st == "FINISHED":
+                    requests.post(
+                        f"https://graph.facebook.com/v19.0/{ig_id}/media_publish",
+                        data={"access_token": token, "creation_id": creation_id},
+                        timeout=30
+                    )
+                    print("[INSTAGRAM] Reels berhasil dipublikasikan.")
+                    break
+    except Exception as e:
+        print(f"[INSTAGRAM ERR] {e}")
+
+def run_bot():
+    sheet_url = os.environ.get("GOOGLE_SHEET_URL", "").strip()
+    creds_raw = os.environ.get("GSHEET_CREDENTIALS_JSON", "").strip()
+    catalog_url = os.environ.get("CATALOG_PUBLIC_URL", "").strip()
+
+    if not sheet_url or not creds_raw:
+        raise ValueError("GOOGLE_SHEET_URL atau GSHEET_CREDENTIALS_JSON belum diset!")
+
+    creds_dict = json.loads(creds_raw)
+    scopes = [
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/drive"
+    ]
+    gc = gspread.authorize(ServiceAccountCredentials.from_service_account_info(creds_dict, scopes=scopes))
+    sheet = gc.open_by_url(sheet_url).sheet1
+    all_rows = sheet.get_all_values()
+
+    if len(all_rows) < 2:
+        print("Google Sheets masih kosong.")
+        return
+
+    col_map = get_column_map(all_rows[0])
+    target_row_idx = None
+    target_data = {}
+
+    for idx, row in enumerate(all_rows[1:], start=2):
+        def get_c(key):
+            c_i = col_map[key]
+            return row[c_i].strip() if c_i < len(row) else ""
+
+        if get_c("status").lower() == "ready":
+            aff = pick_best_affiliate_link(get_c("link_affiliate"))
+            if not aff:
+                print(f"[SKIP BARIS {idx}] Status Ready tapi link_affiliate belum diisi link pendek Shopee.")
+                continue
+            target_row_idx = idx
+            target_data = {
+                "id": get_c("id"),
+                "nama": clean_truncated_product_title(get_c("nama_produk")),
+                "keunggulan": clean_text(get_c("keunggulan")),
+                "harga": get_c("harga_promo"),
+                "link_toko": pick_first_valid_url(get_c("link_toko")),
+                "affiliate": aff,
+                "image_urls": pick_all_valid_urls(get_c("image_url"), max_items=6)
+            }
+            break
+
+    if not target_row_idx:
+        print("Tidak ada baris berstatus 'Ready' yang siap diproses saat ini.")
+        all_rows = sort_and_tidy_sheet_rows(sheet, all_rows, col_map)
+        generate_github_pages_catalog(all_rows, col_map, "index.html")
+        return
+
+    while len(all_rows[target_row_idx - 1]) <= max(col_map.values()):
+        all_rows[target_row_idx - 1].append("")
+
+    if target_data["id"]:
+        no_katalog = extract_catalog_number(target_data["id"], 1)
+    else:
+        no_katalog = get_next_sequential_catalog_number(all_rows, col_map)
+        auto_id = f"prod_{no_katalog}"
+        target_data["id"] = auto_id
+        sheet.update_cell(target_row_idx, col_map["id"] + 1, auto_id)
+        all_rows[target_row_idx - 1][col_map["id"]] = auto_id
+
+    need_title = not target_data["nama"]
+    need_image = len(target_data["image_urls"]) == 0
+    need_price = not target_data["harga"]
+
+    if need_title or need_image or need_price:
+        print("Melengkapi metadata otomatis dari link Shopee...")
+        fetched_meta = auto_fetch_shopee_metadata([target_data["affiliate"], target_data["link_toko"]])
+
+        if need_title:
+            resolved_title = fetched_meta["title"] or f"Produk Pilihan Shopee #{no_katalog}"
+            target_data["nama"] = resolved_title
+            sheet.update_cell(target_row_idx, col_map["nama_produk"] + 1, resolved_title)
+            all_rows[target_row_idx - 1][col_map["nama_produk"]] = resolved_title
+            print(f"Auto-title terisi: {resolved_title}")
+
+        if need_price and fetched_meta["price"]:
+            target_data["harga"] = fetched_meta["price"]
+            sheet.update_cell(target_row_idx, col_map["harga_promo"] + 1, fetched_meta["price"])
+            all_rows[target_row_idx - 1][col_map["harga_promo"]] = fetched_meta["price"]
+
+        if need_image and fetched_meta["image"]:
+            target_data["image_urls"] = [fetched_meta["image"]]
+            sheet.update_cell(target_row_idx, col_map["image_url"] + 1, fetched_meta["image"])
+            all_rows[target_row_idx - 1][col_map["image_url"]] = fetched_meta["image"]
+            print(f"Auto-image terisi: {fetched_meta['image']}")
+
+    print(f"Memproses Baris {target_row_idx} | Produk #{no_katalog}: {target_data['nama']}")
+    image_urls = target_data["image_urls"]
+    local_images = download_product_images(image_urls)
+    print(f"Total gambar siap dirangkai menjadi video: {len(local_images)} slide")
+
+    script_data = generate_ai_script(
+        target_data["nama"],
+        target_data["keunggulan"],
+        target_data["harga"],
+        no_katalog
+    )
+
+    asyncio.run(generate_tts_audio(script_data["narasi"], "narasi.mp3"))
+    video_file = build_vertical_video(local_images, "narasi.mp3", script_data, no_katalog, "output.mp4")
+
+    yt_link = upload_to_youtube(video_file, script_data, no_katalog, catalog_url)
+    upload_to_telegram(video_file, script_data, no_katalog, target_data["affiliate"])
+    upload_to_facebook_reels(video_file, script_data, no_katalog, target_data["affiliate"])
+    upload_to_threads(image_urls[0] if image_urls else "", script_data, no_katalog, target_data["affiliate"])
+    upload_to_instagram_reels(video_file, script_data, no_katalog, catalog_url)
+    upload_to_discord(video_file, script_data, no_katalog, target_data["affiliate"])
+
+    sheet.update_cell(target_row_idx, col_map["status"] + 1, "Uploaded")
+    all_rows[target_row_idx - 1][col_map["status"]] = "Uploaded"
+    print(f"Status baris {target_row_idx} berhasil diubah menjadi 'Uploaded'!")
+
+    all_rows = sort_and_tidy_sheet_rows(sheet, all_rows, col_map)
+    generate_github_pages_catalog(all_rows, col_map, "index.html")
+
+    for lp in local_images + ["narasi.mp3", "output.mp4"]:
+        try:
+            if os.path.exists(lp):
+                os.remove(lp)
+        except Exception:
+            pass
+
+if __name__ == "__main__":
+    run_bot()
