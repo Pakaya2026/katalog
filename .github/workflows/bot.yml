@@ -3,7 +3,7 @@ name: Pakaya Auto Affiliate Bot
 on:
   workflow_dispatch:
   schedule:
-    # Jadwal Reguler Harian: 11:23, 16:23, dan 19:230 WIB (UTC+7)
+    # Jadwal Reguler Harian: 11:23, 16:23, dan 19:23 WIB (UTC+7)
     - cron: '23 4,9,12 * * *'
     # Jadwal Ekstra Tanggal Kembar: 08:23 & 21:23 WIB (UTC+7)
     - cron: '23 1,14 1 1 *'
