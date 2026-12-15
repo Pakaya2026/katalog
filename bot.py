@@ -21,6 +21,13 @@ from googleapiclient.http import MediaFileUpload
 if not hasattr(PIL.Image, "ANTIALIAS"):
     PIL.Image.ANTIALIAS = PIL.Image.Resampling.LANCZOS
 
+# ==========================================
+# KONFIGURASI SAFE ZONE LAYAR HP (1080x1920)
+# ==========================================
+SAFE_MARGIN_LEFT = 65
+SAFE_MARGIN_RIGHT = 155  # Ruang aman agar teks & tombol tidak tertumpuk ikon Like/Comment/Share
+SAFE_CENTER_X = (SAFE_MARGIN_LEFT + (1080 - SAFE_MARGIN_RIGHT)) // 2  # Pusat visual aman = 495px
+
 def clean_text(text):
     if not text:
         return ""
@@ -185,12 +192,12 @@ def draw_centered_multiline(draw, text, center_x, top_y, font, fill, line_spacin
         curr_y += line_h + line_spacing
     return curr_y - top_y
 
-def draw_auto_fit_pill_button(draw, text, center_x, center_y, start_font_size=42, max_box_width=920, pad_x=56, pad_y=26, fill=(238, 77, 45, 250)):
+def draw_auto_fit_pill_button(draw, text, center_x, center_y, start_font_size=36, max_box_width=830, pad_x=44, pad_y=22, fill=(225, 29, 72, 252)):
     font_size = start_font_size
     font = load_bold_font(font_size)
     stroke_w = 2
 
-    while font_size >= 26:
+    while font_size >= 24:
         font = load_bold_font(font_size)
         bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_w)
         text_w = bbox[2] - bbox[0]
@@ -214,7 +221,7 @@ def draw_auto_fit_pill_button(draw, text, center_x, center_y, start_font_size=42
         [x1, y1, x2, y2],
         radius=int(box_h / 2),
         fill=fill,
-        outline=(255, 255, 255, 235),
+        outline=(255, 255, 255, 245),
         width=4
     )
     draw_centered_text(
@@ -225,10 +232,10 @@ def draw_auto_fit_pill_button(draw, text, center_x, center_y, start_font_size=42
         font,
         (255, 255, 255, 255),
         stroke_width=stroke_w,
-        stroke_fill=(135, 28, 8, 255)
+        stroke_fill=(120, 12, 35, 255)
     )
 
-def split_narration_chunks(narration_text, max_chars_per_chunk=52):
+def split_narration_chunks(narration_text, max_chars_per_chunk=46):
     raw_sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', narration_text) if s.strip()]
     if not raw_sentences:
         raw_sentences = [narration_text.strip()]
@@ -365,34 +372,35 @@ def get_column_map(header_row):
             col_map[name] = idx
     return col_map
 
-def build_fallback_hook_and_script(nama_produk, keunggulan):
+def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
     nama_pendek = " ".join(nama_produk.split()[:4]) if nama_produk else "produk pilihan ini"
     lower_all = f"{nama_produk} {keunggulan}".lower()
     info_tambahan = keunggulan if len(keunggulan) > 10 else "Dipakainya nyaman banget dan kualitasnya rapi"
 
     if any(k in lower_all for k in ["jas hujan", "mantel", "raincoat", "rembes", "axio", "rosida", "elephant"]):
-        hook_text = "STOP BELI JAS HUJAN YANG GAMPANG REMBES!"
+        hook_text = "STOP BELI JAS HUJAN GAMPANG REMBES!"
         hook_voice = "Stop beli jas hujan sembarangan kalau masih sering tembus pas hujan deras."
     elif any(k in lower_all for k in ["gamis", "dress", "tunik", "koko", "lebaran", "syari", "crinkle", "airflow", "one set"]):
-        hook_text = "OUTFIT LEBARAN MEWAH GAK HARUS MAHAL!"
-        hook_voice = "Buat yang lagi cari outfit lebaran tapi gak mau kelihatan pasaran."
+        hook_text = "OUTFIT MEWAH TAPI HARGA RAMAH!"
+        hook_voice = "Buat yang lagi cari outfit rapi tapi gak mau kelihatan pasaran."
     elif any(k in lower_all for k in ["sunscreen", "serum", "moisturizer", "toner", "skincare", "spf", "ceramide", "wajah"]):
-        hook_text = "NYESEL BARU TAU ADA YANG SE-NGARUH INI!"
+        hook_text = "NYESEL BARU TAU YANG SE-NGARUH INI!"
         hook_voice = "Jujur nyesel banget baru tau ada skincare yang se-ngaruh ini di kulit."
     else:
         hook_text = random.choice([
             "KENAPA BARU TAU BARANG INI SEKARANG?!",
-            "YANG SERING NYESEL SALAH BELI, WAJIB TAU!",
-            "BARANG SE-KEPAKE INI JARANG YANG BAHAS!"
+            "YANG SERING SALAH BELI, WAJIB TAU!",
+            "BARANG SE-KEPAKE INI JARANG DIBAHAS!"
         ])
         hook_voice = f"Jujur kenapa baru tau ada {nama_pendek} yang se-kepake ini."
 
     return {
         "hook_layar": hook_text,
         "judul": f"{hook_text.title()[:42]} #shorts",
-        "narasi": f"{hook_voice} {info_tambahan}. Yang mau samaan, cek link katalog di bio profil channel ya.",
+        "narasi": f"{hook_voice} {info_tambahan}. Yang mau samaan, cek link katalog di bio profil channel dan pilih nomor {no_katalog} ya.",
         "deskripsi": f"Awalnya cuma iseng coba {nama_produk or 'produk ini'}, ternyata kepake banget buat harian. {info_tambahan}.",
-        "threads_post": f"{hook_voice}\n\n{info_tambahan}. Yang lagi nyari barang serupa, langsung cek di sini aja 👇"
+        "threads_post": f"{hook_voice}\n\n{info_tambahan}. Yang lagi nyari barang serupa, langsung cek di sini aja 👇",
+        "komentar_pancingan": f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? 👀 (Kode produk #{no_katalog} ada di link bio ya)"
     }
 
 def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
@@ -437,7 +445,7 @@ def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.ht
         )
 
         card = f"""
-        <article class="card" data-search="{search_attr}">
+        <article class="card" id="item-{safe_no}" data-no="{safe_no}" data-search="{search_attr}">
             <div class="thumb">
                 <span class="badge">#{safe_no}</span>
                 {img_tag}
@@ -524,6 +532,15 @@ def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.ht
                 c.style.display = text.includes(q) ? 'flex' : 'none';
             }});
         }}
+        window.addEventListener('DOMContentLoaded', () => {{
+            const params = new URLSearchParams(window.location.search);
+            const qParam = params.get('q') || window.location.hash.replace('#', '');
+            if (qParam) {{
+                const input = document.getElementById('searchInput');
+                input.value = qParam;
+                filterCards();
+            }}
+        }});
     </script>
 </body>
 </html>
@@ -534,7 +551,7 @@ def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.ht
 
 def generate_ai_script(nama_produk, keunggulan, harga_promo, no_katalog):
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
-    fallback = build_fallback_hook_and_script(nama_produk, keunggulan)
+    fallback = build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog)
     if not api_key:
         return fallback
 
@@ -548,9 +565,10 @@ Buat naskah dari data produk berikut:
 ATURAN WAJIB:
 1. "hook_layar": maksimal 6 kata HURUF KAPITAL yang bikin orang berhenti scroll (contoh: "STOP BELI JAS HUJAN GAMPANG REMBES!").
 2. "judul": maksimal 45 karakter, natural, diakhiri #shorts.
-3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 35 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil channel. DILARANG pakai kata "keunggulan", "fitur", "promo", "diskon", atau menyebut kode produk.
+3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 36 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil dan pilih nomor {no_katalog}. DILARANG pakai kata "keunggulan", "fitur", "promo", atau "diskon".
 4. "deskripsi": 2 kalimat cerita singkat pengalaman pakai produk ini (tanpa menyebut harga).
 5. "threads_post": 2 paragraf singkat gaya bercerita untuk Threads (tanpa link di dalamnya).
+6. "komentar_pancingan": 1 pertanyaan santai namun memancing perdebatan/komentar penonton terkait produk ini (tanpa URL link), sekaligus mengingatkan nomor produk #{no_katalog}.
 
 Balas HANYA JSON valid:
 {{
@@ -558,7 +576,8 @@ Balas HANYA JSON valid:
   "judul": "...",
   "narasi": "...",
   "deskripsi": "...",
-  "threads_post": "..."
+  "threads_post": "...",
+  "komentar_pancingan": "..."
 }}
 """
     try:
@@ -571,7 +590,7 @@ Balas HANYA JSON valid:
             json={
                 "model": "llama-3.3-70b-versatile",
                 "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.75,
+                "temperature": 0.78,
                 "response_format": {"type": "json_object"}
             },
             timeout=20
@@ -584,14 +603,15 @@ Balas HANYA JSON valid:
                 "judul": clean_text(parsed.get("judul", fallback["judul"]))[:55],
                 "narasi": clean_text(parsed.get("narasi", fallback["narasi"])),
                 "deskripsi": clean_text(parsed.get("deskripsi", fallback["deskripsi"])),
-                "threads_post": parsed.get("threads_post", fallback["threads_post"]).strip()
+                "threads_post": parsed.get("threads_post", fallback["threads_post"]).strip(),
+                "komentar_pancingan": parsed.get("komentar_pancingan", fallback["komentar_pancingan"]).strip()
             }
     except Exception as e:
         print(f"[INFO] Fallback script aktif karena Groq error: {e}")
     return fallback
 
 async def generate_tts_audio(text, out_path="narasi.mp3"):
-    communicate = edge_tts.Communicate(text, voice="id-ID-GadisNeural", rate="+6%")
+    communicate = edge_tts.Communicate(text, voice="id-ID-GadisNeural", rate="+7%")
     await communicate.save(out_path)
 
 def download_product_images(image_urls, prefix="prod_img"):
@@ -615,44 +635,51 @@ def download_product_images(image_urls, prefix="prod_img"):
             print(f"[INFO] Gagal unduh gambar #{idx+1}: {e}")
     return local_paths
 
-def create_slide_image(img_path, hook_text, no_katalog, slide_idx, total_slides, out_path):
+def create_slide_background(img_path, out_path):
     W, H = 1080, 1920
     canvas = PIL.Image.new("RGBA", (W, H), (15, 23, 42, 255))
 
     if img_path and os.path.exists(img_path):
         try:
             src = PIL.Image.open(img_path).convert("RGBA")
-            bg = src.resize((W, H), PIL.Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(28))
-            dark_overlay = PIL.Image.new("RGBA", (W, H), (10, 15, 30, 165))
+            bg = src.resize((W, H), PIL.Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(30))
+            dark_overlay = PIL.Image.new("RGBA", (W, H), (10, 15, 30, 175))
             canvas = PIL.Image.alpha_composite(bg, dark_overlay)
-
-            card_size = 900
-            fg = src.copy()
-            fg.thumbnail((card_size, card_size), PIL.Image.Resampling.LANCZOS)
-            fw, fh = fg.size
-            fx = (W - fw) // 2
-            fy = 365 + (card_size - fh) // 2
-
-            frame = PIL.Image.new("RGBA", (fw + 16, fh + 16), (255, 255, 255, 240))
-            canvas.paste(frame, (fx - 8, fy - 8))
-            canvas.paste(fg, (fx, fy))
         except Exception:
             pass
 
-    draw = ImageDraw.Draw(canvas)
+    canvas.convert("RGB").save(out_path, "JPEG", quality=90)
+    return out_path
 
-    banner_x1, banner_y1, banner_x2, banner_y2 = 60, 110, W - 60, 315
+def create_product_card_png(img_path, out_path):
+    card_size = 760
+    if img_path and os.path.exists(img_path):
+        src = PIL.Image.open(img_path).convert("RGBA")
+        src.thumbnail((card_size, card_size), PIL.Image.Resampling.LANCZOS)
+        fw, fh = src.size
+        frame = PIL.Image.new("RGBA", (fw + 20, fh + 20), (255, 255, 255, 245))
+        frame.paste(src, (10, 10))
+        frame.save(out_path, "PNG")
+        return out_path
+    return None
+
+def create_static_hud_overlay(hook_text, no_katalog, slide_idx, total_slides, out_path):
+    W, H = 1080, 1920
+    hud = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(hud)
+
+    banner_x1, banner_y1, banner_x2, banner_y2 = 60, 165, W - 60, 355
     draw.rounded_rectangle(
         [banner_x1, banner_y1, banner_x2, banner_y2],
         radius=28,
-        fill=(250, 204, 21, 250),
+        fill=(250, 204, 21, 252),
         outline=(255, 255, 255, 255),
         width=4
     )
     hook_wrapped = textwrap.fill(hook_text.upper(), width=24)
-    hook_font = load_bold_font(46)
+    hook_font = load_bold_font(45)
     lines = hook_wrapped.split("\n")
-    total_h = len(lines) * 56
+    total_h = len(lines) * 54
     start_y = banner_y1 + ((banner_y2 - banner_y1) - total_h) // 2
     draw_centered_multiline(draw, hook_wrapped, W // 2, start_y, hook_font, (15, 23, 42, 255), line_spacing=10)
 
@@ -660,25 +687,26 @@ def create_slide_image(img_path, hook_text, no_katalog, slide_idx, total_slides,
         dot_radius = 8
         gap = 28
         total_dots_w = (total_slides * dot_radius * 2) + ((total_slides - 1) * (gap - dot_radius * 2))
-        start_dot_x = (W - total_dots_w) // 2
-        dot_y = 1305
+        start_dot_x = SAFE_CENTER_X - (total_dots_w // 2)
+        dot_y = 1175
         for i in range(total_slides):
             cx = start_dot_x + i * gap + dot_radius
-            fill_dot = (250, 204, 21, 255) if i == slide_idx else (255, 255, 255, 110)
+            fill_dot = (250, 204, 21, 255) if i == slide_idx else (255, 255, 255, 115)
             draw.ellipse([cx - dot_radius, dot_y - dot_radius, cx + dot_radius, dot_y + dot_radius], fill=fill_dot)
 
     draw_auto_fit_pill_button(
         draw,
-        f"Cek detail produk #{no_katalog}",
-        W // 2,
-        1645,
-        start_font_size=42,
-        max_box_width=900,
-        pad_x=54,
-        pad_y=26
+        f"👇 KLIK LINK DI BIO • PILIH #{no_katalog}",
+        SAFE_CENTER_X,
+        1440,
+        start_font_size=36,
+        max_box_width=830,
+        pad_x=44,
+        pad_y=22,
+        fill=(225, 29, 72, 252)
     )
 
-    canvas.convert("RGB").save(out_path, "JPEG", quality=92)
+    hud.save(out_path, "PNG")
     return out_path
 
 def create_subtitle_overlay(text_chunk, out_path):
@@ -686,11 +714,11 @@ def create_subtitle_overlay(text_chunk, out_path):
     overlay = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    wrapped = textwrap.fill(text_chunk, width=30)
+    wrapped = textwrap.fill(text_chunk, width=28)
     lines = wrapped.split("\n")[:2]
     wrapped_2lines = "\n".join(lines)
 
-    sub_font = load_bold_font(40)
+    sub_font = load_bold_font(38)
     line_heights = []
     max_w = 0
     for ln in lines:
@@ -698,29 +726,29 @@ def create_subtitle_overlay(text_chunk, out_path):
         max_w = max(max_w, bbox[2] - bbox[0])
         line_heights.append(bbox[3] - bbox[1])
 
-    box_w = min(960, max_w + 68)
-    box_h = sum(line_heights) + (len(lines) - 1) * 12 + 40
-    center_y = 1445
-    x1 = (W - box_w) // 2
-    y1 = center_y - box_h // 2
+    box_w = min(840, max_w + 60)
+    box_h = sum(line_heights) + (len(lines) - 1) * 10 + 36
+    center_y = 1285
+    x1 = SAFE_CENTER_X - (box_w // 2)
+    y1 = center_y - (box_h // 2)
     x2 = x1 + box_w
     y2 = y1 + box_h
 
     draw.rounded_rectangle(
         [x1, y1, x2, y2],
-        radius=22,
-        fill=(10, 15, 28, 225),
-        outline=(255, 255, 255, 160),
+        radius=20,
+        fill=(10, 15, 28, 230),
+        outline=(255, 255, 255, 175),
         width=2
     )
     draw_centered_multiline(
         draw,
         wrapped_2lines,
-        W // 2,
-        y1 + 20,
+        SAFE_CENTER_X,
+        y1 + 18,
         sub_font,
         (255, 255, 255, 255),
-        line_spacing=12,
+        line_spacing=10,
         stroke_width=2,
         stroke_fill=(0, 0, 0, 255)
     )
@@ -738,21 +766,38 @@ def build_vertical_video(image_paths, audio_path, script_data, no_katalog, out_v
     slide_clips = []
     temp_files = []
     for idx, img_p in enumerate(slides_source):
-        slide_img = create_slide_image(
-            img_p,
+        bg_jpg = create_slide_background(img_p, f"slide_bg_{idx}.jpg")
+        hud_png = create_static_hud_overlay(
             script_data["hook_layar"],
             no_katalog,
             idx,
             num_slides,
-            f"slide_frame_{idx}.jpg"
+            f"slide_hud_{idx}.png"
         )
-        temp_files.append(slide_img)
-        clip = ImageClip(slide_img).set_duration(slide_dur)
-        slide_clips.append(clip)
+        temp_files.extend([bg_jpg, hud_png])
+
+        bg_clip = ImageClip(bg_jpg).set_duration(slide_dur)
+        hud_clip = ImageClip(hud_png).set_duration(slide_dur)
+
+        layers = [bg_clip]
+        card_png = create_product_card_png(img_p, f"slide_card_{idx}.png")
+        if card_png:
+            temp_files.append(card_png)
+            card_clip = (
+                ImageClip(card_png)
+                .resize(lambda t, d=slide_dur: 1.0 + 0.05 * (t / max(d, 0.1)))
+                .set_position(lambda t: ("center", 390))
+                .set_duration(slide_dur)
+            )
+            layers.append(card_clip)
+
+        layers.append(hud_clip)
+        composed_slide = CompositeVideoClip(layers, size=(1080, 1920)).set_duration(slide_dur)
+        slide_clips.append(composed_slide)
 
     bg_video = concatenate_videoclips(slide_clips, method="compose")
 
-    chunks = split_narration_chunks(script_data["narasi"], max_chars_per_chunk=52)
+    chunks = split_narration_chunks(script_data["narasi"], max_chars_per_chunk=46)
     total_chars = sum(max(len(c), 1) for c in chunks)
     gap = 0.06
     usable_dur = max(total_dur - (gap * len(chunks)), 1.0)
@@ -795,15 +840,80 @@ def build_vertical_video(image_paths, audio_path, script_data, no_katalog, out_v
             pass
     return out_video
 
-def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
+def get_youtube_client():
     token_raw = os.environ.get("YOUTUBE_TOKEN_JSON", "").strip()
     if not token_raw:
-        print("[SKIP YOUTUBE] YOUTUBE_TOKEN_JSON kosong.")
-        return ""
-
+        return None
     token_info = json.loads(token_raw)
     creds = UserCredentials.from_authorized_user_info(token_info)
-    youtube = build("youtube", "v3", credentials=creds)
+    return build("youtube", "v3", credentials=creds)
+
+def auto_reply_youtube_comments(youtube=None, max_videos=5):
+    if youtube is None:
+        youtube = get_youtube_client()
+    if youtube is None:
+        return
+
+    keywords = ["link", "beli", "dimana", "di mana", "harga", "spil", "spill", "mau", "toko", "shopee", "berapa", "brp", "kode", "nomor"]
+    try:
+        ch_res = youtube.channels().list(part="contentDetails", mine=True).execute()
+        items = ch_res.get("items", [])
+        if not items:
+            return
+        uploads_playlist = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        pl_res = youtube.playlistItems().list(part="snippet", playlistId=uploads_playlist, maxResults=max_videos).execute()
+
+        replied_count = 0
+        for vid_item in pl_res.get("items", []):
+            vid_id = vid_item["snippet"]["resourceId"]["videoId"]
+            vid_desc = vid_item["snippet"].get("description", "")
+            num_match = re.search(r'Nomor Produk:\s*#(\d+)', vid_desc)
+            kode_str = f"Nomor #{num_match.group(1)}" if num_match else "nomor produknya"
+
+            threads = youtube.commentThreads().list(
+                part="snippet,replies",
+                videoId=vid_id,
+                maxResults=15
+            ).execute()
+
+            for th in threads.get("items", []):
+                top_snip = th["snippet"]["topLevelComment"]["snippet"]
+                comment_id = th["snippet"]["topLevelComment"]["id"]
+                total_replies = th["snippet"].get("totalReplyCount", 0)
+                text_lower = top_snip.get("textDisplay", "").lower()
+
+                if total_replies == 0 and any(kw in text_lower for kw in keywords):
+                    reply_options = [
+                        f"Halo kak! Langsung klik Link Katalog di Bio Profil Channel ini ya, lalu pilih {kode_str} 🙏✨",
+                        f"Udah aku taruh di Link Bio Profil Channel kak, tinggal cari aja {kode_str} ya 👇",
+                        f"Bisa langsung cek Link Katalog di Bio Profil Channel ini kak, cari {kode_str} biar langsung ke Shopee!"
+                    ]
+                    youtube.comments().insert(
+                        part="snippet",
+                        body={
+                            "snippet": {
+                                "parentId": comment_id,
+                                "textOriginal": random.choice(reply_options)
+                            }
+                        }
+                    ).execute()
+                    replied_count += 1
+                    time.sleep(random.uniform(2.0, 4.0))
+                    if replied_count >= 10:
+                        break
+            if replied_count >= 10:
+                break
+
+        if replied_count > 0:
+            print(f"[YOUTUBE AUTO-REPLY] Berhasil membalas {replied_count} komentar pembeli secara aman.")
+    except Exception as e:
+        print(f"[INFO] Auto-reply komentar YouTube dilewati: {e}")
+
+def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
+    youtube = get_youtube_client()
+    if youtube is None:
+        print("[SKIP YOUTUBE] YOUTUBE_TOKEN_JSON kosong.")
+        return ""
 
     bio_hint = f"Link Katalog (#{no_katalog}): {catalog_url}" if catalog_url else f"Cek link katalog di Bio Profil Channel (cari nomor #{no_katalog})"
     desc_text = (
@@ -835,20 +945,24 @@ def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
 
     if video_id:
         try:
+            time.sleep(random.uniform(12.0, 20.0))
+            bait_text = script_data.get("komentar_pancingan") or f"Yang udah pernah pakai barang nomor #{no_katalog} ini, spill dong awet gak? 👀"
             comment_body = {
                 "snippet": {
                     "videoId": video_id,
                     "topLevelComment": {
                         "snippet": {
-                            "textOriginal": f"Mau samaan barangnya? Cek nomor #{no_katalog} lewat link katalog di Bio Profil Channel ya!"
+                            "textOriginal": bait_text
                         }
                     }
                 }
             }
             youtube.commentThreads().insert(part="snippet", body=comment_body).execute()
+            print("[YOUTUBE] Komentar pancingan dinamis berhasil diposting.")
         except Exception as ce:
             print(f"[INFO] Komentar pertama YouTube dilewati: {ce}")
 
+    auto_reply_youtube_comments(youtube, max_videos=5)
     return yt_url
 
 def upload_to_telegram(video_path, script_data, no_katalog, affiliate_link):
@@ -906,9 +1020,15 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
         vid_id = res.get("id")
         print(f"[FACEBOOK] Status: {r.status_code} | ID: {vid_id}")
         if vid_id and affiliate_link:
+            time.sleep(random.uniform(5.0, 10.0))
+            fb_openers = [
+                f"Yang cari produk #{no_katalog} seperti di video, langsung klik link Shopee-nya di sini 👇",
+                f"Link resmi produk #{no_katalog} ada di sini ya kak, mumpung stok promo masih ready 👇",
+                f"Detail & checkout produk #{no_katalog} bisa langsung klik tautan ini 👇"
+            ]
             requests.post(
                 f"https://graph.facebook.com/v19.0/{vid_id}/comments",
-                data={"access_token": token, "message": f"Beli produk #{no_katalog} di sini: {affiliate_link}"},
+                data={"access_token": token, "message": f"{random.choice(fb_openers)}\n{affiliate_link}"},
                 timeout=20
             )
     except Exception as e:
@@ -1000,6 +1120,7 @@ def run_bot():
 
     if len(all_rows) < 2:
         print("Google Sheets masih kosong.")
+        auto_reply_youtube_comments(max_videos=5)
         return
 
     col_map = get_column_map(all_rows[0])
@@ -1032,6 +1153,7 @@ def run_bot():
         print("Tidak ada baris berstatus 'Ready' yang siap diproses saat ini.")
         all_rows = sort_and_tidy_sheet_rows(sheet, all_rows, col_map)
         generate_github_pages_catalog(all_rows, col_map, "index.html")
+        auto_reply_youtube_comments(max_videos=5)
         return
 
     while len(all_rows[target_row_idx - 1]) <= max(col_map.values()):
