@@ -13,15 +13,15 @@ Total produk baru ditambahkan ke Google Sheets: **15 produk**
 - **Skincare & Kecantikan**: avoskin miraculous refining toner, whitelab brightening face serum niacinamide, scarlett whitening brightly ever after serum, emina sun battle spf 45 sunscreen, bioaqua 7x ceramide skin barrier moisturizer
 
 ### Diagnosa Pencarian
-- Hasil pencarian mentah ditemukan: 342
-- Ditolak (bukan link produk Shopee): 217
-- Ditolak (sudah ada di Google Sheets): 0
+- Hasil pencarian mentah ditemukan: 353
+- Ditolak (bukan link produk Shopee): 210
+- Ditolak (sudah ada di Google Sheets): 32
 - Ditolak (tidak cocok kata kunci): 9
 - Ditolak (bukan Mall / Official / Premium / Star+): 31
 - Ditolak (stok habis / produk dihapus): 0
 - Ditolak (tanpa harga nyata / di luar rentang): 0
-- Ditolak (terjual/ulasan < 100): 17
-- Ditolak (rating < 4.9): 17
+- Ditolak (terjual/ulasan < 100): 19
+- Ditolak (rating < 4.9): 18
 - Lolos & masuk tabel: 15
 
 ### Log Koneksi Serper API
@@ -30,7 +30,6 @@ Total produk baru ditambahkan ke Google Sheets: **15 produk**
 - `SERPER_FALLBACK (shopee jas hujan elmondo setelan dewasa te): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop jas hujan ibex s): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee jas hujan ibex setelan motor karet ): dapat 9 organic results`
-- `SERPER_FALLBACK (shopee jas hujan ibex setelan motor karet): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop jas hujan ponco ): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee jas hujan ponco lengan kelelawar te): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop jas hujan transp): dapat 9 organic results`
@@ -44,20 +43,22 @@ Total produk baru ditambahkan ke Google Sheets: **15 produk**
 - `SERPER_FALLBACK (shopee dress muslimah rayon premium busui): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop setelan rok plis): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee setelan rok plisket blus wanita ter): dapat 9 organic results`
+- `SERPER_FALLBACK (shopee setelan rok plisket blus wanita): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop baju sarimbit ke): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee baju sarimbit keluarga lebaran terj): dapat 9 organic results`
 - `SERPER_FALLBACK (shopee baju sarimbit keluarga lebaran): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop kaftan satin sil): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee kaftan satin silk premium wanita te): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop gamis polos remp): dapat 9 organic results`
-- `SERPER_TERLARIS (shopee gamis polos rempel lengan balon ter): dapat 7 organic results`
+- `SERPER_TERLARIS (shopee gamis polos rempel lengan balon ter): dapat 9 organic results`
 - `SERPER_FALLBACK (shopee gamis polos rempel lengan balon): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop avoskin miraculo): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee avoskin miraculous refining toner t): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee avoskin miraculous refining toner t): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop whitelab brighte): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee whitelab brightening face serum nia): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop scarlett whiteni): dapat 9 organic results`
-- `SERPER_TERLARIS (shopee scarlett whitening brightly ever af): dapat 9 organic results`
+- `SERPER_TERLARIS (shopee scarlett whitening brightly ever af): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee scarlett whitening brightly ever af): dapat 9 organic results`
 - `SERPER_STRICT (shopee mall official shop emina sun battle): dapat 9 organic results`
 - `SERPER_TERLARIS (shopee emina sun battle spf 45 sunscreen t): dapat 9 organic results`
 - `SERPER_FALLBACK (shopee emina sun battle spf 45 sunscreen): dapat 9 organic results`
@@ -65,26 +66,26 @@ Total produk baru ditambahkan ke Google Sheets: **15 produk**
 - `SERPER_TERLARIS (shopee bioaqua 7x ceramide skin barrier mo): dapat 9 organic results`
 
 ### Daftar Produk & 2 Pilihan Toko Teratas
-- **#1** (Jas Hujan) | Elmondo Jas Hujan Setelan Baju dan Celana Bahan Karet Tebal Tidak ... | Cek Harga di Shopee | [Toko 1: Shop #252504594 (⭐4.9 | 100+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F252504594%2F17904318760) | [Toko 2: Shop #169129333 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F169129333%2F24552937890)
-- **#2** (Jas Hujan) | Jas Hujan Ibex Setelan Jaket Celana Dewasa Ransel | Cek Harga di Shopee | [Toko 1: Shop #97854972 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F97854972%2F41026256257) | [Toko 2: Shop #101550062 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F101550062%2F1650440559)
-- **#3** (Jas Hujan) | Jas Hujan Ponco Kelelawar Jumbo Premium Pria Wanita Bahan PVC ... | Rp 75.000 | [Toko 1: Shop #362596687 (⭐4.9 | 8668+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F362596687%2F41059995341) | [Toko 2: Shop #922846680 (⭐4.9 | 3609+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F922846680%2F23838534318)
-- **#4** (Jas Hujan) | Jas Hujan Transparan Bahan Tebal / Jas Hujan Dewasa transparan | Cek Harga di Shopee | [Toko 1: Shop #1874076673 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F1874076673%2F40083094017)
-- **#5** (Jas Hujan) | Jas Hujan Lengkap Cover Sepatu | Cek Harga di Shopee | [Toko 1: Shop #567134205 (⭐4.9 | 390+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F567134205%2F10569732971) | [Toko 2: Shop #299901494 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F299901494%2F57168799659)
-- **#6** (Baju Lebaran) | Gamis Rayon Premium Muslimah ... | Cek Harga di Shopee | [Toko 1: Shop #116686225 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F116686225%2F45801549939)
-- **#7** (Baju Lebaran) | Rinaya setelan wanita rok plisket one set kondangan blus motif rok | Cek Harga di Shopee | [Toko 1: Shop #96384361 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F96384361%2F17126957546) | [Toko 2: Shop #1260151024 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F1260151024%2F26208205525)
-- **#8** (Baju Lebaran) | Couple Family Raya Set / Seragam Keluarga Muslim Raya / Baju ... | Cek Harga di Shopee | [Toko 1: Shop #304489359 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F304489359%2F15204163677)
-- **#9** (Baju Lebaran) | Kaftan Satin Silk Premium | Cek Harga di Shopee | [Toko 1: Shop #18266270 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F18266270%2F55072117924) | [Toko 2: Shop #1735860593 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F1735860593%2F56255385353)
-- **#10** (Baju Lebaran) | gamis larisa lengan rempel lengan balon murah polos busui | Cek Harga di Shopee | [Toko 1: Shop #147561770 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F147561770%2F12715375211) | [Toko 2: Shop #14537099 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F14537099%2F13902702954)
-- **#11** (Skincare & Kecantikan) | BEST TONER] AVOSKIN Miraculous Refining Toner 100 ml | Cek Harga di Shopee | [Toko 1: Shop #154494405 (⭐4.9 | 114258+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F154494405%2F2898832625) | [Toko 2: Shop #32769634 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F32769634%2F25909606817)
-- **#12** (Skincare & Kecantikan) | Whitelab Serum Niacinamide 10% Brightening | Cek Harga di Shopee | [Toko 1: Shop #201071840 (⭐4.9 | 327058+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F201071840%2F5711696002) | [Toko 2: Shop #201071840 (⭐4.9 | 15371+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F201071840%2F18356558877)
-- **#13** (Skincare & Kecantikan) | Scarlett Whitening Brightly Ever After Serum ... | Cek Harga di Shopee | [Toko 1: Scarlett Whitening Official Shop (⭐4.9 | 179+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F237543461%2F3345252905) | [Toko 2: Shop #382219077 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F382219077%2F12273869627)
-- **#14** (Skincare & Kecantikan) | EMINA Sun Protection SPF 30 PA+++ 50mL | Cek Harga di Shopee | [Toko 1: Shop #48382819 (⭐4.9 | 190575+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F48382819%2F7315538991) | [Toko 2: Shop #241623354 (⭐4.9 | 11013+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F241623354%2F15561922563)
-- **#15** (Skincare & Kecantikan) | BPOM Bioaqua 7x Ceramide Moisturizer cream Skin Barrier ... | Cek Harga di Shopee | [Toko 1: Shop #297684022 (⭐4.9 | 10415+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F297684022%2F28514716760) | [Toko 2: Shop #297682305 (⭐4.9 | 7429+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F297682305%2F19132277350)
+- **#1** (Jas Hujan) | Jas Ujan Elmondo Setelan Dewasa Jas Hujan Pria Jumbo Big Size Tebal ... | Cek Harga di Shopee | [Toko 1: Shop #251296257 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F251296257%2F12574715637)
+- **#2** (Jas Hujan) | Jas Hujan Setelan Kombinasi A Ibex | Cek Harga di Shopee | [Toko 1: Shop #340864078 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F340864078%2F9115277389) | [Toko 2: Shop #1128388764 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F1128388764%2F56201505198)
+- **#3** (Jas Hujan) | Jas Hujan Extrime PONCO Kelelawar Bahan Tebal with Press Sealer | Cek Harga di Shopee | [Toko 1: Shop #293704172 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F293704172%2F23008527550) | [Toko 2: Shop #517856505 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F517856505%2F22447995249)
+- **#4** (Jas Hujan) | Jas Hujan Setelan Transparan Tebal Pria Wanita Bahan Pvc 0.20 Tidak ... | Cek Harga di Shopee | [Toko 1: Shop #223321453 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F223321453%2F49821385425)
+- **#5** (Jas Hujan) | Jas Hujan Anti Banjir set dengan Sepatu Boot bisa untuk cuci mobil ... | Cek Harga di Shopee | [Toko 1: Shop #5654421 (⭐4.9 | 138+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F5654421%2F2589314254) | [Toko 2: Shop #73003951 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F73003951%2F24070001536)
+- **#6** (Baju Lebaran) | Dress Wanita Busui Fashion Kekinian Bahan Rayon Premium ... | Cek Harga di Shopee | [Toko 1: Shop #1530185662 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F1530185662%2F40252217517)
+- **#7** (Baju Lebaran) | Setelan rok plisket dan blouse | Cek Harga di Shopee | [Toko 1: Shop #33657815 (⭐4.9 | 165+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F33657815%2F2018690266)
+- **#8** (Baju Lebaran) | BAJU COUPLE KELUARGA/FAMILY SET LEBARAN/sarimbit lebaran | Cek Harga di Shopee | [Toko 1: Shop #160475516 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F160475516%2F5917010472) | [Toko 2: Shop #790784494 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F790784494%2F44234978842)
+- **#9** (Baju Lebaran) | kaftan satin silk premium long dress lace raya series up to oversize | Cek Harga di Shopee | [Toko 1: Shop #46963782 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F46963782%2F26018009593) | [Toko 2: Shop #24134603 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F24134603%2F21769028060)
+- **#10** (Baju Lebaran) | gamis tile lengan balon premium | Cek Harga di Shopee | [Toko 1: Shop #318659 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F318659%2F4287826227) | [Toko 2: Shop #23696826 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F23696826%2F25589137476)
+- **#11** (Skincare & Kecantikan) | Avoskin Miraculous Refining Toner AHA BHA PHA PGA | Cek Harga di Shopee | [Toko 1: Shop #116744596 (⭐4.9 | 25641+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F116744596%2F1868068797) | [Toko 2: Shop #358466308 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F358466308%2F7475048807)
+- **#12** (Skincare & Kecantikan) | Whitelab Paket Wajah Brightening Niacinamide Facial Wash, Toner ... | Cek Harga di Shopee | [Toko 1: Shop #201071840 (⭐4.9 | 57506+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F201071840%2F21428517702) | [Toko 2: Shop #6080165 (⭐4.9 | 3389+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F6080165%2F3173050187)
+- **#13** (Skincare & Kecantikan) | SCARLETT NEW FORMULA Brightly Ever After Serum | Cek Harga di Shopee | [Toko 1: Shop #39479320 (⭐4.9 | 99038+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F39479320%2F7840344855) | [Toko 2: Shop #255365082 (⭐4.9 | 991+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F255365082%2F55714459350)
+- **#14** (Skincare & Kecantikan) | EMINA SUN BATTLE SPF 45++ | Cek Harga di Shopee | [Toko 1: Shop #266697087 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F266697087%2F24853876538) | [Toko 2: Shop #362586 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F362586%2F14243413002)
+- **#15** (Skincare & Kecantikan) | BIOAQUA 7X Ceramide Skin Barrier Repair Moisturizer Cream 50g ... | Cek Harga di Shopee | [Toko 1: Shop #297682305 (⭐4.9 | 155670+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F297682305%2F18032264072) | [Toko 2: Shop #190714438 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F190714438%2F20079049063)
 
 ### Sampel URL Tertolak (Diagnostik)
 - `https://shopee.co.id/list/Elmondo/Jas%20Hujan`
 - `https://shopee.co.id/elmondoofficialstore`
 - `https://shopee.co.id/list/Jas/Hujan/Pria%20Tebal`
 - `https://shopee.co.id/list/Elmondo/Jas%20Hujan/Dewasa`
-- `https://www.instagram.com/p/DE1Mmm1JTyt/`
+- `https://shopee.co.id/list/Jas%20Hujan/Elmondo`
 
