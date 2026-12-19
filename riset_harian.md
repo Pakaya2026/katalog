@@ -1,11 +1,11 @@
 # Log Riset Harian Serper Google API v18.0 (19 Dec 2026)
 
-Total produk baru ditambahkan ke Google Sheets: **2 produk**
+Total produk baru ditambahkan ke Google Sheets: **5 produk**
 
 ### Rincian per Niche
-- **Jas Hujan**: 0 produk
+- **Jas Hujan**: 2 produk
 - **Baju Lebaran**: 0 produk
-- **Skincare & Kecantikan**: 2 produk
+- **Skincare & Kecantikan**: 3 produk
 
 ### Kata Kunci Rotasi Aktif Hari Ini
 - **Jas Hujan**: jas hujan elmondo setelan dewasa tebal, jas hujan ibex setelan motor karet, jas hujan ponco lengan kelelawar tebal, jas hujan transparan tebal pria wanita, jas hujan sepatu dan badan full protection
@@ -14,15 +14,15 @@ Total produk baru ditambahkan ke Google Sheets: **2 produk**
 
 ### Diagnosa Pencarian
 - Hasil pencarian mentah ditemukan: 450
-- Ditolak (bukan link produk Shopee): 423
-- Ditolak (sudah ada di Google Sheets): 14
-- Ditolak (tidak cocok kata kunci): 0
-- Ditolak (bukan Mall / Official / Premium / Star+): 4
+- Ditolak (bukan link produk Shopee): 412
+- Ditolak (sudah ada di Google Sheets): 18
+- Ditolak (tidak cocok kata kunci): 3
+- Ditolak (bukan Mall / Official / Premium / Star+): 7
 - Ditolak (stok habis / produk dihapus): 0
 - Ditolak (tanpa harga nyata / di luar rentang): 0
-- Ditolak (terjual/ulasan < 100): 4
+- Ditolak (terjual/ulasan < 100): 2
 - Ditolak (rating < 4.9): 1
-- Lolos & masuk tabel: 2
+- Lolos & masuk tabel: 5
 
 ### Log Koneksi Serper API
 - `SERPER_STRICT (shopee.co.id jas hujan elmondo setelan dew): dapat 10 organic results`
@@ -67,13 +67,16 @@ Total produk baru ditambahkan ke Google Sheets: **2 produk**
 - `SERPER_STRICT (shopee.co.id emina sun battle spf 45 sunsc): dapat 10 organic results`
 
 ### Daftar Produk & 2 Pilihan Toko Teratas
-- **#1** (Skincare & Kecantikan) | Sun Battle Spf 45 | Cek Harga di Shopee | [Toko 1: Shop #131118527 (⭐4.9 | 7674+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F131118527%2F2780671542)
-- **#2** (Skincare & Kecantikan) | BIOAQUA 7X Ceramide Skin Barrier Repair Moisturizer | Cek Harga di Shopee | [Toko 1: Shop #6282384 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F6282384%2F19748100054) | [Toko 2: Shop #89693221 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F89693221%2F41110647819)
+- **#1** (Jas Hujan) | Jas Hujan Setelan Set Jaket Celana Tribal Riders Motor ... | Cek Harga di Shopee | [Toko 1: Shop #84602222 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F84602222%2F10025012296)
+- **#2** (Jas Hujan) | ONNIE PONCO - Jas Hujan Jumbo Tebal dan Kuat Model ... | Cek Harga di Shopee | [Toko 1: Shop #1531779616 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F1531779616%2F46368382468)
+- **#3** (Skincare & Kecantikan) | WHITELAB Brightening Face Serum - A-Dose | Cek Harga di Shopee | [Toko 1: Shop #10887924 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F10887924%2F12139967217)
+- **#4** (Skincare & Kecantikan) | SCARLETT BRIGHTLY EVER AFTER Serum Skincare ... | Cek Harga di Shopee | [Toko 1: Shop #353201010 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F353201010%2F3177360119)
+- **#5** (Skincare & Kecantikan) | BIOAQUA 7X Ceramide Skincare Paket Repair Barrier Set ... | Cek Harga di Shopee | [Toko 1: BIOAQUA Indonesia Official Shop (⭐4.9 | 44988+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F297682305%2F12695619930) | [Toko 2: My Bestie Official Shop (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F456602822%2F20282049201)
 
 ### Sampel URL Tertolak (Diagnostik)
-- `https://www.google.com/goto?url=CAESawHEIkXXhlznLuf7HslV0xAwuMXdSAdcereOKWsdTUzNqhbI60MkIRGyuDOSMXvU5FjqVtyeO4fJSGijF1-7PLmcEYPj9Up0-vkY6Hf9`
+- `https://shopee.co.id/list/Elmondo/Jas%20Hujan`
 - `https://shopee.co.id/list/Jas%20Hujan/Elmondo`
-- `https://www.google.com/goto?url=CAESbQHEIkXX96fgX8BS2CBmMZS85UI3OH6T3u-1htRDp8087jQUbTTDZEG9KZeZMvciermB6dHqIPgwiIH0_ZFcSWRZ3v5RjC5_ZlxXQbo2`
-- `https://www.google.com/goto?url=CAESbwHEIkXXuLz-pq8s5fREJ6djFEjDi7Li5uQH_sJzbxPNhMARqQykAO1cQTuSMWXu3_MoKd4bkPJzTOuIi5kRMsgqQTObf_pWP6KhnYJd`
-- `https://www.google.com/goto?url=CAESeQHEIkXXXVm2-F7BQdUAhALsTqJt0cqbvi0Vefav19aLOVcK91BcG6HgjKKiAcBDwLO_eHHu-ajHuk5rtt_of5dDxHCXaQuJwS2nZE_V`
+- `https://shopee.co.id/list/Elmondo/Jas%20Hujan/905`
+- `https://www.google.com/goto?url=CAESeQHEIkXXUB-P_uAdev9z4A-Kp-E1cNbFUJm_mpic757gH9QFLwucWqn2kc9Nv-jwcgZrNondiQPQJFWJ18WeczbVFbxlt8ZR0oqr3Ket`
+- `https://www.google.com/goto?url=CAES_AEBxCJF1xkgIDLYjQJ8TWTQE2PcSzW9jiJis1nVJpnEiggSmAWeu1MWyBY1-azc5c-9sa11cxw3EQEP1a_MesNOfqfbniUQv2qK8Ba7`
 
