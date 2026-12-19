@@ -34,7 +34,7 @@ NICHES = {
         ],
         "must_have": ["jas hujan", "mantel hujan", "raincoat", "axio", "rosida", "elephant", "tiger head", "respiro", "asv", "akula", "elmondo", "ibex"],
         "exclude": ["plastik sekali pakai", "eceran", "sarung sepatu saja", "cover sepatu saja", "payung"],
-        "min_price": 85000,
+        "min_price": 65000,
         "max_price": 350000
     },
     "Baju Lebaran": {
@@ -609,11 +609,11 @@ def search_via_serper_web(keyword, mode="strict"):
         return []
 
     if mode == "strict":
-        query = f"shopee mall official shop {keyword} terjual"
+        query = f"shopee.co.id {keyword} shopee mall"
     elif mode == "terlaris":
-        query = f"shopee komisi xtra official store {keyword} terjual"
+        query = f"shopee.co.id {keyword} official shop"
     else:
-        query = f"shopee {keyword} terjual"
+        query = f"shopee.co.id {keyword}"
 
     url = "https://google.serper.dev/search"
     payload = json.dumps({
@@ -816,7 +816,7 @@ def run_scraper():
                 fallback_results = search_via_serper_web(kw, mode="fallback")
                 stats["raw_found"] += len(fallback_results)
                 kw_candidates.extend(
-                    filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=True)
+                    filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)
                 )
 
             print(f"[{niche} | {kw}] -> {len(kw_candidates)} kandidat lolos")
