@@ -1,4 +1,4 @@
-name: Fix KeyError Narasi di bot.py
+name: Fix KeyError Narasi Pasti Kena di bot.py
 on:
   workflow_dispatch:
 
@@ -10,19 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tambahkan Key narasi di build_fallback_hook_and_script
+      - name: Tambahkan Key narasi di Return Dict bot.py
         run: |
           python3 -c '
           with open("bot.py", "r", encoding="utf-8") as f:
               code = f.read()
 
-          code = code.replace(
-              "\"script\": script,",
-              "\"narasi\": script, \"script\": script,"
-          )
+          target = "\"script\": script,"
+          if target not in code:
+              raise RuntimeError("Target string tidak ditemukan di bot.py!")
+
+          code = code.replace(target, "\"narasi\": script, \"script\": script,")
 
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(code)
+          print("Sukses menyuntikkan key narasi!")
           '
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
@@ -30,6 +32,6 @@ jobs:
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add bot.py
-          git diff --staged --quiet || git commit -m "Fix KeyError narasi pada fallback script_data"
+          git diff --staged --quiet || git commit -m "Fix KeyError narasi pada return dict fallback bot.py"
           git pull --rebase origin main
           git push
