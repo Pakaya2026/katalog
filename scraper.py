@@ -34,7 +34,7 @@ NICHES = {
         ],
         "must_have": ["jas hujan", "mantel hujan", "raincoat", "axio", "rosida", "elephant", "tiger head", "respiro", "asv", "akula", "elmondo", "ibex"],
         "exclude": ["plastik sekali pakai", "eceran", "sarung sepatu saja", "cover sepatu saja", "payung"],
-        "min_price": 65000,
+        "min_price": 85000,
         "max_price": 350000
     },
     "Baju Lebaran": {
@@ -104,7 +104,7 @@ OUT_OF_STOCK_TERMS = [
 ]
 
 TRUSTED_STORE_BADGES = [
-    "shopee mall", "official shop", "official store", "shopee premium", "star+"
+    "shopee mall", "official shop", "official store", "shopee premium", "komisi xtra"
 ]
 
 API_LOGS = []
@@ -599,9 +599,9 @@ def search_via_serper_web(keyword, mode="strict"):
         return []
 
     if mode == "strict":
-        query = f"shopee mall official shop {keyword} terjual"
+        query = f'site:shopee.co.id ("Shopee Mall" OR "Official Shop") {keyword}'
     elif mode == "terlaris":
-        query = f"shopee {keyword} terjual original"
+        query = f'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") {keyword}'
     else:
         query = f"shopee {keyword}"
 
@@ -798,7 +798,7 @@ def run_scraper():
                 terlaris_results = search_via_serper_web(kw, mode="terlaris")
                 stats["raw_found"] += len(terlaris_results)
                 kw_candidates.extend(
-                    filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)
+                    filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=(niche != "Jas Hujan"))
                 )
 
             if len(kw_candidates) < MAX_STORES_PER_PRODUCT:
