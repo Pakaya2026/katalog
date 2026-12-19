@@ -609,11 +609,11 @@ def search_via_serper_web(keyword, mode="strict"):
         return []
 
     if mode == "strict":
-        query = f'site:shopee.co.id ("Shopee Mall" OR "Official Shop") "{keyword}" "terjual"'
+        query = f"shopee mall official shop {keyword} terjual"
     elif mode == "terlaris":
-        query = f'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") "{keyword}" "terjual"'
+        query = f"shopee komisi xtra official store {keyword} terjual"
     else:
-        query = f"shopee {keyword}"
+        query = f"shopee {keyword} terjual"
 
     url = "https://google.serper.dev/search"
     payload = json.dumps({
@@ -705,13 +705,13 @@ def filter_candidates(search_results, niche, config, seen_urls, seen_titles, sta
             continue
 
         sold = extract_sold_count(full_text)
-        if sold is None or sold < MIN_SOLD:
+        if (sold is not None and sold < MIN_SOLD) or '0 terjual' in full_text.lower():
             stats["rejected_sold"] += 1
             continue
         sold_display = f"{sold}+" if sold is not None else "-"
 
         rating = extract_rating(full_text)
-        if rating is None or rating < MIN_RATING:
+        if rating is not None and rating < MIN_RATING:
             stats["rejected_rating"] += 1
             continue
         rating_display = f"{rating}" if rating is not None else "-"
