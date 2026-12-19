@@ -1,11 +1,11 @@
 # Log Riset Harian Serper Google API v18.0 (19 Dec 2026)
 
-Total produk baru ditambahkan ke Google Sheets: **0 produk**
+Total produk baru ditambahkan ke Google Sheets: **2 produk**
 
 ### Rincian per Niche
 - **Jas Hujan**: 0 produk
 - **Baju Lebaran**: 0 produk
-- **Skincare & Kecantikan**: 0 produk
+- **Skincare & Kecantikan**: 2 produk
 
 ### Kata Kunci Rotasi Aktif Hari Ini
 - **Jas Hujan**: jas hujan elmondo setelan dewasa tebal, jas hujan ibex setelan motor karet, jas hujan ponco lengan kelelawar tebal, jas hujan transparan tebal pria wanita, jas hujan sepatu dan badan full protection
@@ -13,63 +13,67 @@ Total produk baru ditambahkan ke Google Sheets: **0 produk**
 - **Skincare & Kecantikan**: avoskin miraculous refining toner, whitelab brightening face serum niacinamide, scarlett whitening brightly ever after serum, emina sun battle spf 45 sunscreen, bioaqua 7x ceramide skin barrier moisturizer
 
 ### Diagnosa Pencarian
-- Hasil pencarian mentah ditemukan: 371
-- Ditolak (bukan link produk Shopee): 370
-- Ditolak (sudah ada di Google Sheets): 0
+- Hasil pencarian mentah ditemukan: 450
+- Ditolak (bukan link produk Shopee): 423
+- Ditolak (sudah ada di Google Sheets): 14
 - Ditolak (tidak cocok kata kunci): 0
-- Ditolak (bukan Mall / Official / Premium / Star+): 1
+- Ditolak (bukan Mall / Official / Premium / Star+): 4
 - Ditolak (stok habis / produk dihapus): 0
 - Ditolak (tanpa harga nyata / di luar rentang): 0
-- Ditolak (terjual/ulasan < 100): 0
-- Ditolak (rating < 4.9): 0
-- Lolos & masuk tabel: 0
+- Ditolak (terjual/ulasan < 100): 4
+- Ditolak (rating < 4.9): 1
+- Lolos & masuk tabel: 2
 
 ### Log Koneksi Serper API
-- `SERPER_STRICT (shopee mall official shop jas hujan elmond): dapat 7 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store jas huja): dapat 10 organic results`
-- `SERPER_FALLBACK (shopee jas hujan elmondo setelan dewasa te): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop jas hujan ibex s): dapat 4 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store jas huja): dapat 1 organic results`
-- `SERPER_FALLBACK (shopee jas hujan ibex setelan motor karet ): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop jas hujan ponco ): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store jas huja): dapat 10 organic results`
-- `SERPER_FALLBACK (shopee jas hujan ponco lengan kelelawar te): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop jas hujan transp): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store jas huja): dapat 2 organic results`
-- `SERPER_FALLBACK (shopee jas hujan transparan tebal pria wan): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop jas hujan sepatu): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store jas huja): dapat 1 organic results`
-- `SERPER_FALLBACK (shopee jas hujan sepatu dan badan full pro): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop dress muslimah r): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store dress mu): dapat 10 organic results`
-- `SERPER_FALLBACK (shopee dress muslimah rayon premium busui ): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop setelan rok plis): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store setelan ): dapat 10 organic results`
-- `SERPER_FALLBACK (shopee setelan rok plisket blus wanita ter): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop baju sarimbit ke): dapat 7 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store baju sar): dapat 10 organic results`
-- `SERPER_FALLBACK (shopee baju sarimbit keluarga lebaran terj): dapat 7 organic results`
-- `SERPER_STRICT (shopee mall official shop kaftan satin sil): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store kaftan s): dapat 10 organic results`
-- `SERPER_FALLBACK (shopee kaftan satin silk premium wanita te): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop gamis polos remp): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store gamis po): dapat 7 organic results`
-- `SERPER_FALLBACK (shopee gamis polos rempel lengan balon ter): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop avoskin miraculo): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store avoskin ): dapat 1 organic results`
-- `SERPER_FALLBACK (shopee avoskin miraculous refining toner t): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop whitelab brighte): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store whitelab): dapat 5 organic results`
-- `SERPER_FALLBACK (shopee whitelab brightening face serum nia): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop scarlett whiteni): dapat 10 organic results`
-- `SERPER_TERLARIS (shopee komisi xtra official store scarlett): dapat 1 organic results`
-- `SERPER_FALLBACK (shopee scarlett whitening brightly ever af): dapat 10 organic results`
-- `SERPER_STRICT (shopee mall official shop emina sun battle): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id jas hujan elmondo setelan dew): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id jas hujan elmondo setelan dew): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id jas hujan elmondo setelan dew): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id jas hujan ibex setelan motor ): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id jas hujan ibex setelan motor ): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id jas hujan ibex setelan motor ): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id jas hujan ponco lengan kelela): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id jas hujan ponco lengan kelela): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id jas hujan ponco lengan kelela): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id jas hujan transparan tebal pr): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id jas hujan transparan tebal pr): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id jas hujan transparan tebal pr): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id jas hujan sepatu dan badan fu): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id jas hujan sepatu dan badan fu): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id jas hujan sepatu dan badan fu): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id dress muslimah rayon premium ): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id dress muslimah rayon premium ): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id dress muslimah rayon premium ): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id setelan rok plisket blus wani): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id setelan rok plisket blus wani): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id setelan rok plisket blus wani): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id baju sarimbit keluarga lebara): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id baju sarimbit keluarga lebara): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id baju sarimbit keluarga lebara): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id kaftan satin silk premium wan): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id kaftan satin silk premium wan): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id kaftan satin silk premium wan): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id gamis polos rempel lengan bal): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id gamis polos rempel lengan bal): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id gamis polos rempel lengan bal): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id avoskin miraculous refining t): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id avoskin miraculous refining t): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id avoskin miraculous refining t): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id whitelab brightening face ser): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id whitelab brightening face ser): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id whitelab brightening face ser): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id scarlett whitening brightly e): dapat 10 organic results`
+- `SERPER_TERLARIS (shopee.co.id scarlett whitening brightly e): dapat 10 organic results`
+- `SERPER_FALLBACK (shopee.co.id scarlett whitening brightly e): dapat 10 organic results`
+- `SERPER_STRICT (shopee.co.id emina sun battle spf 45 sunsc): dapat 10 organic results`
+
+### Daftar Produk & 2 Pilihan Toko Teratas
+- **#1** (Skincare & Kecantikan) | Sun Battle Spf 45 | Cek Harga di Shopee | [Toko 1: Shop #131118527 (⭐4.9 | 7674+)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F131118527%2F2780671542)
+- **#2** (Skincare & Kecantikan) | BIOAQUA 7X Ceramide Skin Barrier Repair Moisturizer | Cek Harga di Shopee | [Toko 1: Shop #6282384 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F6282384%2F19748100054) | [Toko 2: Shop #89693221 (⭐- | -)](https://affiliate.shopee.co.id/offer/custom_link?url=https%3A%2F%2Fshopee.co.id%2Fproduct%2F89693221%2F41110647819)
 
 ### Sampel URL Tertolak (Diagnostik)
-- `https://www.facebook.com/tkabstore/posts/jas-hujan-celana-tebal-pria-dan-wanita-ukuran-dan-warna-banyak-pilihan-kuat-taha/1605636204912482/`
-- `https://www.facebook.com/61571753708257/posts/waduh-76-milyar-dari-uang-pribadi-butuh-jas-hujan-belinya-disini/122180739746725123/`
-- `https://biggo.id/s/raincoat/?action=amp_gallery&nindex=id_bid_shopeeid&id=328180981.5961213457`
-- `https://www.tokopedia.com/local-wisdom/free-box-3-5-pasang-kaos-kaki-sport-pria-dan-wanita-dewasa-bahan-katun-polyester-2-layer-all-size-qua`
-- `https://www.facebook.com/100049063500187/posts/payung-lipat-3-murah-motif-warna-warni-tebal-rp18040-dapatkan-di-shopee-sekarang/142223068608`
+- `https://www.google.com/goto?url=CAESawHEIkXXhlznLuf7HslV0xAwuMXdSAdcereOKWsdTUzNqhbI60MkIRGyuDOSMXvU5FjqVtyeO4fJSGijF1-7PLmcEYPj9Up0-vkY6Hf9`
+- `https://shopee.co.id/list/Jas%20Hujan/Elmondo`
+- `https://www.google.com/goto?url=CAESbQHEIkXX96fgX8BS2CBmMZS85UI3OH6T3u-1htRDp8087jQUbTTDZEG9KZeZMvciermB6dHqIPgwiIH0_ZFcSWRZ3v5RjC5_ZlxXQbo2`
+- `https://www.google.com/goto?url=CAESbwHEIkXXuLz-pq8s5fREJ6djFEjDi7Li5uQH_sJzbxPNhMARqQykAO1cQTuSMWXu3_MoKd4bkPJzTOuIi5kRMsgqQTObf_pWP6KhnYJd`
+- `https://www.google.com/goto?url=CAESeQHEIkXXXVm2-F7BQdUAhALsTqJt0cqbvi0Vefav19aLOVcK91BcG6HgjKKiAcBDwLO_eHHu-ajHuk5rtt_of5dDxHCXaQuJwS2nZE_V`
 
