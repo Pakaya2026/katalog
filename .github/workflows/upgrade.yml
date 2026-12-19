@@ -1,4 +1,4 @@
-name: Upgrade Scraper Filter Komisi Tinggi
+name: Upgrade Scraper Ketat Rating Terjual Stok dan Komisi
 on:
   workflow_dispatch:
 
@@ -6,50 +6,106 @@ permissions:
   contents: write
 
 jobs:
-  upgrade-scraper:
+  strict-quality-scraper:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Perketat Filter Mall, Official & Komisi XTRA
+      - name: Terapkan Filter Rating 4.9+, Terjual 100+, Anti Stok Habis & Prioritas Komisi
         run: |
-          cat << 'EOF' > patch_scraper.py
+          cat << 'EOF' > patch_strict.py
           with open("scraper.py", "r", encoding="utf-8") as f:
               code = f.read()
 
+          # 1. Wajibkan angka terjual terbaca & >= 100 (tolak jika None / 0 terjual)
           code = code.replace(
-              '"shopee mall", "official shop", "official store", "shopee premium", "star+"',
-              '"shopee mall", "official shop", "official store", "shopee premium", "komisi xtra"'
+              "if sold is not None and sold < MIN_SOLD:",
+              "if sold is None or sold < MIN_SOLD:"
           )
 
-          code = code.replace('"min_price": 65000,', '"min_price": 85000,')
-
+          # 2. Wajibkan angka rating terbaca & >= 4.9 (tolak jika None)
           code = code.replace(
-              'query = f"shopee mall official shop {keyword} terjual"',
-              'query = f\'site:shopee.co.id ("Shopee Mall" OR "Official Shop") {keyword}\''
-          )
-          code = code.replace(
-              'query = f"shopee {keyword} terjual original"',
-              'query = f\'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") {keyword}\''
+              "if rating is not None and rating < MIN_RATING:",
+              "if rating is None or rating < MIN_RATING:"
           )
 
+          # 3. Wajibkan lencana Mall / Official / Komisi XTRA untuk SEMUA niche (termasuk opsi toko ke-2)
           code = code.replace(
-              'filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)',
-              'filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=(niche != "Jas Hujan"))'
+              'filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=(niche != "Jas Hujan"))',
+              'filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=True)'
           )
+          code = code.replace(
+              'filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)',
+              'filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=True)'
+          )
+
+          # 4. Beri skor super tinggi untuk produk yang terdeteksi sinyal Komisi XTRA / Mall
+          code = code.replace(
+              'if any(k in lower for k in ["komisi xtra", "komisi ekstra", "xtra", "cashback"]):',
+              'if any(k in lower for k in ["komisi xtra", "komisi ekstra", "komisi hingga", "xtra"]):'
+          )
+          code = code.replace("score += 40000", "score += 180000")
+
+          # 5. Perluas deteksi stok habis & produk nonaktif
+          old_oos = '''OUT_OF_STOCK_TERMS = [
+              "stok habis", "stock habis", "stok: 0", "stok 0",
+              "habis terjual", "produk habis", "barang habis",
+              "out of stock", "sold out", "produk tidak ditemukan",
+              "produk tidak tersedia", "tidak aktif", "tidak lagi tersedia",
+              "halaman tidak ditemukan", "page not found"
+          ]'''
+          new_oos = '''OUT_OF_STOCK_TERMS = [
+              "stok habis", "stock habis", "stok: 0", "stok 0", "stok kosong",
+              "habis terjual", "produk habis", "barang habis", "sudah habis",
+              "out of stock", "sold out", "produk tidak ditemukan",
+              "produk tidak tersedia", "tidak aktif", "tidak lagi tersedia",
+              "halaman tidak ditemukan", "page not found", "belum tersedia",
+              "toko sedang libur", "toko tutup"
+          ]'''
+          code = code.replace(old_oos, new_oos)
+
+          # 6. Perkuat query Serper agar snippet menampilkan rating, terjual & sinyal komisi
+          code = code.replace(
+              'query = f\'site:shopee.co.id ("Shopee Mall" OR "Official Shop") {keyword}\'',
+              'query = f\'site:shopee.co.id ("Shopee Mall" OR "Official Shop") "{keyword}" "terjual"\''
+          )
+          code = code.replace(
+              'query = f\'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") {keyword}\'',
+              'query = f\'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") "{keyword}" "terjual"\''
+          )
+
+          # 7. Perketat pengecekan HTML halaman Shopee
+          old_verify = '''            html = resp.read().decode("utf-8", errors="ignore")[:30000].lower()
+                      if any(term in html for term in ["produk tidak ditemukan", "halaman tidak ditemukan", "stok habis", "sold out"]):
+                          return False
+                      return True'''
+          new_verify = '''            final_url = resp.geturl().lower()
+                      if any(bad in final_url for bad in ["/error", "/404", "is_from_login"]):
+                          return False
+                      html = resp.read().decode("utf-8", errors="ignore")[:80000].lower()
+                      bad_terms = [
+                          "produk tidak ditemukan", "halaman tidak ditemukan", "stok habis",
+                          "sold out", "habis terjual", "tidak tersedia", "tidak lagi tersedia",
+                          "\\"stock\\":0", "\\"normal_stock\\":0", "\\"item_status\\":\\"banned\\"",
+                          "\\"item_status\\":\\"deleted\\"", "\\"status\\":0"
+                      ]
+                      if any(term in html for term in bad_terms):
+                          return False
+                      return True'''
+          code = code.replace(old_verify, new_verify)
 
           with open("scraper.py", "w", encoding="utf-8") as f:
               f.write(code)
-          print("Berhasil memperbarui scraper.py")
+          print("Berhasil memperbarui scraper.py dengan filter penuh")
           EOF
-          python3 -c "import textwrap; s=open('patch_scraper.py').read(); open('patch_scraper.py','w').write(textwrap.dedent(s))"
-          python3 patch_scraper.py
-          rm -f patch_scraper.py
+          python3 -c "import textwrap; s=open('patch_strict.py').read(); open('patch_strict.py','w').write(textwrap.dedent(s))"
+          python3 patch_strict.py
+          rm -f patch_strict.py
           python3 -m py_compile scraper.py
       - name: Simpan Perubahan ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add scraper.py
-          git diff --staged --quiet || git commit -m "Perketat filter scraper ke Mall, Official Store & Komisi XTRA"
+          git diff --staged --quiet || git commit -m "Perketat filter scraper: rating 4.9+, terjual 100+, anti stok habis & prioritas komisi"
           git pull --rebase origin main
           git push
