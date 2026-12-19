@@ -396,11 +396,18 @@ def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
 
     return {
         "hook_layar": hook_text,
-        "judul": f"{hook_text.title()[:42]} #shorts",
+        "judul": f"Wajib Punya! {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text.title()[:42]} #shorts",
         "narasi": f"{hook_voice} {info_tambahan}. Yang mau samaan, cek link katalog di bio profil channel dan pilih nomor {no_katalog} ya.",
         "deskripsi": f"Awalnya cuma iseng coba {nama_produk or 'produk ini'}, ternyata kepake banget buat harian. {info_tambahan}.",
         "threads_post": f"{hook_voice}\n\n{info_tambahan}. Yang lagi nyari barang serupa, langsung cek di sini aja 👇",
-        "komentar_pancingan": f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? 👀 (Kode produk #{no_katalog} ada di link bio ya)"
+        "komentar_pancingan": random.choice([
+            f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
+            f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
+            f"Kira-kira {nama_pendek} model begini masih worth it gak sih dibeli sekarang? (Pilih #{no_katalog} di link bio)",
+            f"Kalau buat dipakai harian, kalian lebih suka {nama_pendek} warna gelap atau cerah? (Kode #{no_katalog} di link bio)",
+            f"Ada yang udah punya {nama_pendek} ini di rumah? Coba kasih rating 1 sampai 10 dong! (Nomor #{no_katalog} di link bio)",
+            f"Awalnya ragu sama {nama_pendek} ini, tapi pas lihat bahannya jadi mikir dua kali. Menurut kalian gimana? (Cek #{no_katalog} di link bio)"
+        ])
     }
 
 def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
@@ -564,11 +571,11 @@ Buat naskah dari data produk berikut:
 
 ATURAN WAJIB:
 1. "hook_layar": maksimal 6 kata HURUF KAPITAL yang bikin orang berhenti scroll (contoh: "STOP BELI JAS HUJAN GAMPANG REMBES!").
-2. "judul": maksimal 45 karakter, natural, diakhiri #shorts.
+2. "judul": wajib menyebut nama produk utama (contoh: "Wajib Punya! [Nama Produk] #shorts"), maksimal 52 karakter.
 3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 36 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil dan pilih nomor {no_katalog}. DILARANG pakai kata "keunggulan", "fitur", "promo", atau "diskon".
 4. "deskripsi": 2 kalimat cerita singkat pengalaman pakai produk ini (tanpa menyebut harga).
 5. "threads_post": 2 paragraf singkat gaya bercerita untuk Threads (tanpa link di dalamnya).
-6. "komentar_pancingan": 1 pertanyaan santai namun memancing perdebatan/komentar penonton terkait produk ini (tanpa URL link), sekaligus mengingatkan nomor produk #{no_katalog}.
+6. "komentar_pancingan": 1 komentar santai yang SELALU UNIK tiap video (acak antara gaya tanya pengalaman pemakai, voting warna/ukuran, atau minta rating 1-10) menyebut nama produk, tanpa URL link, dan tutup dengan info kode #{no_katalog} di link bio.
 
 Balas HANYA JSON valid:
 {{
@@ -638,74 +645,52 @@ def download_product_images(image_urls, prefix="prod_img"):
 def create_slide_background(img_path, out_path):
     W, H = 1080, 1920
     canvas = PIL.Image.new("RGBA", (W, H), (15, 23, 42, 255))
-
     if img_path and os.path.exists(img_path):
         try:
             src = PIL.Image.open(img_path).convert("RGBA")
-            bg = src.resize((W, H), PIL.Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(30))
-            dark_overlay = PIL.Image.new("RGBA", (W, H), (10, 15, 30, 175))
-            canvas = PIL.Image.alpha_composite(bg, dark_overlay)
+            sw, sh = src.size
+            scale = max(W / sw, H / sh)
+            nw, nh = int(sw * scale), int(sh * scale)
+            resized = src.resize((nw, nh), PIL.Image.Resampling.LANCZOS)
+            left = (nw - W) // 2
+            top = (nh - H) // 2
+            cropped = resized.crop((left, top, left + W, top + H))
+            shade = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 35))
+            canvas = PIL.Image.alpha_composite(cropped, shade)
         except Exception:
             pass
-
-    canvas.convert("RGB").save(out_path, "JPEG", quality=90)
+    canvas.convert("RGB").save(out_path, "JPEG", quality=92)
     return out_path
 
 def create_product_card_png(img_path, out_path):
-    card_size = 760
-    if img_path and os.path.exists(img_path):
-        src = PIL.Image.open(img_path).convert("RGBA")
-        src.thumbnail((card_size, card_size), PIL.Image.Resampling.LANCZOS)
-        fw, fh = src.size
-        frame = PIL.Image.new("RGBA", (fw + 20, fh + 20), (255, 255, 255, 245))
-        frame.paste(src, (10, 10))
-        frame.save(out_path, "PNG")
-        return out_path
     return None
 
 def create_static_hud_overlay(hook_text, no_katalog, slide_idx, total_slides, out_path):
     W, H = 1080, 1920
     hud = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(hud)
-
-    banner_x1, banner_y1, banner_x2, banner_y2 = 60, 165, W - 60, 355
-    draw.rounded_rectangle(
-        [banner_x1, banner_y1, banner_x2, banner_y2],
-        radius=28,
-        fill=(250, 204, 21, 252),
-        outline=(255, 255, 255, 255),
-        width=4
-    )
-    hook_wrapped = textwrap.fill(hook_text.upper(), width=24)
-    hook_font = load_bold_font(45)
-    lines = hook_wrapped.split("\n")
-    total_h = len(lines) * 54
-    start_y = banner_y1 + ((banner_y2 - banner_y1) - total_h) // 2
-    draw_centered_multiline(draw, hook_wrapped, W // 2, start_y, hook_font, (15, 23, 42, 255), line_spacing=10)
-
     if total_slides > 1:
-        dot_radius = 8
-        gap = 28
+        dot_radius = 7
+        gap = 24
         total_dots_w = (total_slides * dot_radius * 2) + ((total_slides - 1) * (gap - dot_radius * 2))
         start_dot_x = SAFE_CENTER_X - (total_dots_w // 2)
-        dot_y = 1175
+        dot_y = 1235
         for i in range(total_slides):
             cx = start_dot_x + i * gap + dot_radius
-            fill_dot = (250, 204, 21, 255) if i == slide_idx else (255, 255, 255, 115)
+            fill_dot = (255, 255, 255, 240) if i == slide_idx else (255, 255, 255, 100)
             draw.ellipse([cx - dot_radius, dot_y - dot_radius, cx + dot_radius, dot_y + dot_radius], fill=fill_dot)
 
     draw_auto_fit_pill_button(
         draw,
-        f"👇 KLIK LINK DI BIO • PILIH #{no_katalog}",
+        f"Link Katalog di Bio  -  Pilih #{no_katalog}",
         SAFE_CENTER_X,
-        1440,
-        start_font_size=36,
-        max_box_width=830,
-        pad_x=44,
-        pad_y=22,
-        fill=(225, 29, 72, 252)
+        1415,
+        start_font_size=31,
+        max_box_width=760,
+        pad_x=36,
+        pad_y=16,
+        fill=(15, 23, 42, 205)
     )
-
     hud.save(out_path, "PNG")
     return out_path
 
@@ -728,7 +713,7 @@ def create_subtitle_overlay(text_chunk, out_path):
 
     box_w = min(840, max_w + 60)
     box_h = sum(line_heights) + (len(lines) - 1) * 10 + 36
-    center_y = 1285
+    center_y = 1315
     x1 = SAFE_CENTER_X - (box_w // 2)
     y1 = center_y - (box_h // 2)
     x2 = x1 + box_w
@@ -776,7 +761,7 @@ def build_vertical_video(image_paths, audio_path, script_data, no_katalog, out_v
         )
         temp_files.extend([bg_jpg, hud_png])
 
-        bg_clip = ImageClip(bg_jpg).set_duration(slide_dur)
+        bg_clip = ImageClip(bg_jpg).resize(lambda t, d=slide_dur: 1.0 + 0.06 * (t / max(d, 0.1))).set_position('center').set_duration(slide_dur)
         hud_clip = ImageClip(hud_png).set_duration(slide_dur)
 
         layers = [bg_clip]
