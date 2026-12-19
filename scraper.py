@@ -245,13 +245,18 @@ def decode_google_goto_payload(url):
         if token.startswith("http"):
             return token
 
-        padded = token + "=" * ((4 - len(token) % 4) % 4)
-        raw_bytes = base64.urlsafe_b64decode(padded)
-        text = raw_bytes.decode("utf-8", errors="ignore")
-
-        match = re.search(r"(https?://(?:www\.)?shopee\.co\.id/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+)", text)
-        if match:
-            return match.group(1)
+        for variant in [token, token.replace("-", "+").replace("_", "/")]:
+            try:
+                padded = variant + "=" * ((4 - len(variant) % 4) % 4)
+                raw_bytes = base64.b64decode(padded, validate=False)
+                ascii_chunks = re.findall(rb"[\x20-\x7e]{10,}", raw_bytes)
+                for chunk in ascii_chunks:
+                    text = chunk.decode("ascii", errors="ignore")
+                    m = re.search(r"(https?://(?:www\.|id\.)?shopee\.co\.id/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+)", text)
+                    if m:
+                        return m.group(1)
+            except Exception:
+                continue
     except Exception:
         pass
     return None
@@ -265,15 +270,17 @@ def resolve_google_goto_redirect(url):
         req = urllib.request.Request(
             url,
             headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8"
             }
         )
         with urllib.request.urlopen(req, timeout=8) as resp:
             final_url = resp.geturl()
             if final_url and "shopee.co.id" in final_url.lower():
                 return final_url
-            body = resp.read().decode("utf-8", errors="ignore")[:10000]
-            m = re.search(r'(https?://(?:www\.)?shopee\.co\.id/[^\s"\'<>]+)', body)
+            body = resp.read().decode("utf-8", errors="ignore")[:25000]
+            m = re.search(r'(https?://(?:www\.|id\.)?shopee\.co\.id/[^\s"\'<>]+)', body)
             if m:
                 return m.group(1)
     except urllib.error.HTTPError as he:
