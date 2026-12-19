@@ -373,42 +373,66 @@ def get_column_map(header_row):
     return col_map
 
 def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
-    nama_pendek = " ".join(nama_produk.split()[:4]) if nama_produk else "produk pilihan ini"
-    lower_all = f"{nama_produk} {keunggulan}".lower()
-    info_tambahan = keunggulan if len(keunggulan) > 10 else "Dipakainya nyaman banget dan kualitasnya rapi"
+    nama_pendek = " ".join(clean_text(nama_produk).split()[:5]) or "produk pilihan ini"
+    keunggulan_bersih = clean_text(keunggulan)
+    if len(keunggulan_bersih) > 95:
+        keunggulan_bersih = keunggulan_bersih[:95].rsplit(" ", 1)[0]
 
-    if any(k in lower_all for k in ["jas hujan", "mantel", "raincoat", "rembes", "axio", "rosida", "elephant"]):
-        hook_text = "STOP BELI JAS HUJAN GAMPANG REMBES!"
-        hook_voice = "Stop beli jas hujan sembarangan kalau masih sering tembus pas hujan deras."
-    elif any(k in lower_all for k in ["gamis", "dress", "tunik", "koko", "lebaran", "syari", "crinkle", "airflow", "one set"]):
-        hook_text = "OUTFIT MEWAH TAPI HARGA RAMAH!"
-        hook_voice = "Buat yang lagi cari outfit rapi tapi gak mau kelihatan pasaran."
-    elif any(k in lower_all for k in ["sunscreen", "serum", "moisturizer", "toner", "skincare", "spf", "ceramide", "wajah"]):
-        hook_text = "NYESEL BARU TAU YANG SE-NGARUH INI!"
-        hook_voice = "Jujur nyesel banget baru tau ada skincare yang se-ngaruh ini di kulit."
+    lower_name = nama_produk.lower()
+    if any(w in lower_name for w in ["hujan", "ponco", "raincoat", "mantel"]):
+        hook_text = f"Wajib Sedia! {nama_pendek}"
+        pembuka = random.choice([
+            f"Baru sebentar di jalan pas hujan deras, tapi baju sudah basah kuyup? Coba pakai {nama_pendek} ini.",
+            f"Musim hujan kayak sekarang, wajib banget sedia {nama_pendek} ini di bagasi atau jok motor kamu.",
+            f"Banyak yang cari perlengkapan hujan yang awet dan gak gampang sobek, salah satunya {nama_pendek} ini.",
+            f"Biar perjalanan tetap nyaman dan kering walau hujan lebat, {nama_pendek} ini bisa jadi andalan harian.",
+            f"Pernah kesel air hujan masih merembes lewat sela jahitan? {nama_pendek} ini dirancang lebih rapat dan tangguh.",
+            f"Buat kamu yang tiap hari berangkat atau pulang kerja naik motor, {nama_pendek} ini bakal kepake banget.",
+            f"Daripada bolak-balik beli yang tipis dan cepat robek, mending sekalian pilih {nama_pendek} ini."
+        ])
+    elif any(w in lower_name for w in ["serum", "sunscreen", "cream", "toner", "moisturizer", "skincare", "cleanser", "facial", "lotion", "essence"]):
+        hook_text = f"Rekomendasi Skincare! {nama_pendek}"
+        pembuka = random.choice([
+            f"Kulit terasa kusam dan butuh perawatan praktis yang nyaman dipakai harian? Coba rutin pakai {nama_pendek} ini.",
+            f"Banyak yang cocok sama tekstur ringan dan formula {nama_pendek} ini karena gampang meresap di kulit.",
+            f"Biar skin barrier tetap terjaga dan wajah tampak lebih cerah terawat setiap hari, {nama_pendek} ini layak dicoba.",
+            f"Kalau kamu lagi cari perawatan wajah yang gak lengket buat aktivitas padat, {nama_pendek} ini pas banget.",
+            f"Merawat kulit sebenarnya gak perlu langkah rumit, cukup mulai dari {nama_pendek} ini secara rutin.",
+            f"Sering terpapar matahari dan polusi bikin wajah cepat lelah, {nama_pendek} ini bantu rawat kulitmu tiap hari.",
+            f"Buat yang suka skincare dengan hasil lembap alami tanpa terasa berat di wajah, coba cek {nama_pendek} ini."
+        ])
     else:
-        hook_text = random.choice([
-            "KENAPA BARU TAU BARANG INI SEKARANG?!",
-            "YANG SERING SALAH BELI, WAJIB TAU!",
-            "BARANG SE-KEPAKE INI JARANG DIBAHAS!"
+        hook_text = f"Inspirasi Outfit! {nama_pendek}"
+        pembuka = random.choice([
+            f"Potongannya jatuh dan adem saat dipakai seharian, {nama_pendek} ini bikin penampilan langsung terlihat rapi.",
+            f"Lagi nyari model busana yang simpel tapi tetap kelihatan elegan buat acara spesial? {nama_pendek} ini jawabannya.",
+            f"Banyak yang suka sama detail jahitan dan kenyamanan bahan dari {nama_pendek} ini karena gak gampang kusut.",
+            f"Mau dipakai buat acara keluarga maupun kegiatan santai, {nama_pendek} ini gampang banget dipadupadankan.",
+            f"Sekali lihat potongan dan pilihan warnanya, {nama_pendek} ini langsung kelihatan mewah tanpa terkesan berlebihan.",
+            f"Kalau kamu butuh pakaian yang tetap terasa sejuk meski dipakai berjam-jam, {nama_pendek} ini patut masuk daftar.",
+            f"Desainnya bersih dan timeless, jadi {nama_pendek} ini tetap cantik dipakai untuk berbagai suasana."
         ])
-        hook_voice = f"Jujur kenapa baru tau ada {nama_pendek} yang se-kepake ini."
 
-    return {
-        "hook_layar": hook_text,
-        "judul": f"Wajib Punya! {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text.title()[:42]} #shorts",
-        "narasi": f"{hook_voice} {info_tambahan}. Yang mau samaan, cek link katalog di bio profil channel dan pilih nomor {no_katalog} ya.",
-        "deskripsi": f"Awalnya cuma iseng coba {nama_produk or 'produk ini'}, ternyata kepake banget buat harian. {info_tambahan}.",
-        "threads_post": f"{hook_voice}\n\n{info_tambahan}. Yang lagi nyari barang serupa, langsung cek di sini aja 👇",
-        "komentar_pancingan": random.choice([
-            f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
-            f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
-            f"Kira-kira {nama_pendek} model begini masih worth it gak sih dibeli sekarang? (Pilih #{no_katalog} di link bio)",
-            f"Kalau buat dipakai harian, kalian lebih suka {nama_pendek} warna gelap atau cerah? (Kode #{no_katalog} di link bio)",
-            f"Ada yang udah punya {nama_pendek} ini di rumah? Coba kasih rating 1 sampai 10 dong! (Nomor #{no_katalog} di link bio)",
-            f"Awalnya ragu sama {nama_pendek} ini, tapi pas lihat bahannya jadi mikir dua kali. Menurut kalian gimana? (Cek #{no_katalog} di link bio)"
-        ])
-    }
+    isi = f"Keunggulannya, {keunggulan_bersih}." if keunggulan_bersih else "Bahannya nyaman dan cocok untuk pemakaian sehari-hari."
+    penutup = random.choice([
+        f"Yang mau samaan, cek link katalog di bio, profil channel dan pilih nomor {no_katalog}.",
+        f"Detail ukuran dan warnanya sudah ada di link katalog di bio, profil channel nomor {no_katalog} ya.",
+        f"Kalau tertarik, langsung buka link katalog di bio, profil channel lalu cari nomor {no_katalog}.",
+        f"Untuk lihat pilihan lengkapnya, mampir ke link katalog di bio, profil channel dan ketik nomor {no_katalog}.",
+        f"Biar gak salah pilih, langsung cek detailnya di link katalog di bio, profil channel nomor {no_katalog}."
+    ])
+
+    script = f"{pembuka} {isi} {penutup}"
+    judul = f"Wajib Punya! {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
+    komentar = random.choice([
+        f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
+        f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
+        f"Kira-kira {nama_pendek} model begini masih worth it gak sih dibeli sekarang? (Pilih #{no_katalog} di link bio)",
+        f"Kalau buat dipakai harian, kalian lebih suka {nama_pendek} warna gelap atau cerah? (Kode #{no_katalog} di link bio)",
+        f"Ada yang udah punya {nama_pendek} ini di rumah? Coba kasih rating 1 sampai 10 dong! (Nomor #{no_katalog} di link bio)",
+        f"Awalnya ragu sama {nama_pendek} ini, tapi pas lihat detailnya jadi mikir dua kali. Menurut kalian gimana? (Cek #{no_katalog} di link bio)"
+    ])
+    return {"hook": hook_text, "judul": judul, "script": script, "komentar_pancingan": komentar}
 
 def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
     items = []
