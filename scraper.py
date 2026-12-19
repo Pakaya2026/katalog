@@ -96,11 +96,12 @@ BLACKLIST_PATHS = [
 ]
 
 OUT_OF_STOCK_TERMS = [
-    "stok habis", "stock habis", "stok: 0", "stok 0",
-    "habis terjual", "produk habis", "barang habis",
+    "stok habis", "stock habis", "stok: 0", "stok 0", "stok kosong",
+    "habis terjual", "produk habis", "barang habis", "sudah habis",
     "out of stock", "sold out", "produk tidak ditemukan",
     "produk tidak tersedia", "tidak aktif", "tidak lagi tersedia",
-    "halaman tidak ditemukan", "page not found"
+    "halaman tidak ditemukan", "page not found", "belum tersedia",
+    "toko sedang libur", "toko tutup"
 ]
 
 TRUSTED_STORE_BADGES = [
@@ -514,8 +515,17 @@ def verify_live_product(clean_url):
         with urllib.request.urlopen(req, timeout=10) as resp:
             if resp.status == 404:
                 return False
-            html = resp.read().decode("utf-8", errors="ignore")[:30000].lower()
-            if any(term in html for term in ["produk tidak ditemukan", "halaman tidak ditemukan", "stok habis", "sold out"]):
+            final_url = resp.geturl().lower()
+            if any(bad in final_url for bad in ["/error", "/404", "is_from_login"]):
+                return False
+            html = resp.read().decode("utf-8", errors="ignore")[:80000].lower()
+            bad_terms = [
+                "produk tidak ditemukan", "halaman tidak ditemukan", "stok habis",
+                "sold out", "habis terjual", "tidak tersedia", "tidak lagi tersedia",
+                "\"stock\":0", "\"normal_stock\":0", "\"item_status\":\"banned\"",
+                "\"item_status\":\"deleted\"", "\"status\":0"
+            ]
+            if any(term in html for term in bad_terms):
                 return False
             return True
     except urllib.error.HTTPError as he:
@@ -534,8 +544,8 @@ def calculate_quality_score(full_text, clean_url, rating, sold, has_real_price):
         score += 60000
     if has_real_price:
         score += 45000
-    if any(k in lower for k in ["komisi xtra", "komisi ekstra", "xtra", "cashback"]):
-        score += 40000
+    if any(k in lower for k in ["komisi xtra", "komisi ekstra", "komisi hingga", "xtra"]):
+        score += 180000
     if is_trusted_store(lower):
         score += 30000
     if sold is not None:
@@ -599,9 +609,9 @@ def search_via_serper_web(keyword, mode="strict"):
         return []
 
     if mode == "strict":
-        query = f'site:shopee.co.id ("Shopee Mall" OR "Official Shop") {keyword}'
+        query = f'site:shopee.co.id ("Shopee Mall" OR "Official Shop") "{keyword}" "terjual"'
     elif mode == "terlaris":
-        query = f'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") {keyword}'
+        query = f'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") "{keyword}" "terjual"'
     else:
         query = f"shopee {keyword}"
 
@@ -695,13 +705,13 @@ def filter_candidates(search_results, niche, config, seen_urls, seen_titles, sta
             continue
 
         sold = extract_sold_count(full_text)
-        if sold is not None and sold < MIN_SOLD:
+        if sold is None or sold < MIN_SOLD:
             stats["rejected_sold"] += 1
             continue
         sold_display = f"{sold}+" if sold is not None else "-"
 
         rating = extract_rating(full_text)
-        if rating is not None and rating < MIN_RATING:
+        if rating is None or rating < MIN_RATING:
             stats["rejected_rating"] += 1
             continue
         rating_display = f"{rating}" if rating is not None else "-"
@@ -798,7 +808,7 @@ def run_scraper():
                 terlaris_results = search_via_serper_web(kw, mode="terlaris")
                 stats["raw_found"] += len(terlaris_results)
                 kw_candidates.extend(
-                    filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=(niche != "Jas Hujan"))
+                    filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=True)
                 )
 
             if len(kw_candidates) < MAX_STORES_PER_PRODUCT:
@@ -806,7 +816,7 @@ def run_scraper():
                 fallback_results = search_via_serper_web(kw, mode="fallback")
                 stats["raw_found"] += len(fallback_results)
                 kw_candidates.extend(
-                    filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)
+                    filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=True)
                 )
 
             print(f"[{niche} | {kw}] -> {len(kw_candidates)} kandidat lolos")
