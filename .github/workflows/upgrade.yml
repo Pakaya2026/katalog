@@ -1,4 +1,4 @@
-name: Buka Bungkus URL Google Goto di Scraper
+name: Buka Bungkus URL Redirect di Scraper
 on:
   workflow_dispatch:
 
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Perbaiki Dekoder https://google.com di scraper.py
+      - name: Perbaiki Dekoder URL di scraper.py
         run: |
           cat << 'EOF' > patch_goto.py
           import re
@@ -55,8 +55,7 @@ jobs:
                       headers={
                           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
                           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                          "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8",
-                          "Referer": "https://google.com"
+                          "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8"
                       }
                   )
                   with urllib.request.urlopen(req, timeout=8) as resp:
@@ -79,12 +78,13 @@ jobs:
               r'def decode_google_goto_payload\(url\):.*?def unwrap_redirect_url\(',
               re.DOTALL
           )
-          if pattern.search(code):
-              code = pattern.sub(new_goto_funcs + "\n\ndef unwrap_redirect_url(", code, count=1)
+          match = pattern.search(code)
+          if match:
+              code = code.replace(match.group(0), new_goto_funcs + "\n\ndef unwrap_redirect_url(", 1)
 
           with open("scraper.py", "w", encoding="utf-8") as f:
               f.write(code)
-          print("Berhasil memperbarui dekoder https://google.com di scraper.py!")
+          print("Berhasil memperbarui dekoder redirect di scraper.py!")
           EOF
           python3 -c "import textwrap; s=open('patch_goto.py').read(); open('patch_goto.py','w').write(textwrap.dedent(s))"
           python3 patch_goto.py
@@ -95,6 +95,6 @@ jobs:
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add scraper.py
-          git diff --staged --quiet || git commit -m "Perbaiki ekstraksi URL asli Shopee dari https://google.com"
+          git diff --staged --quiet || git commit -m "Perbaiki ekstraksi URL asli Shopee dari redirect"
           git pull --rebase origin main
           git push
