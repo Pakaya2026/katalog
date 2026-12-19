@@ -51,4 +51,5 @@ jobs:
           git config user.email "bot@katalogpilihan.id"
           git add scraper.py
           git diff --staged --quiet || git commit -m "Perketat filter scraper ke Mall, Official Store & Komisi XTRA"
+          git pull --rebase origin main
           git push
