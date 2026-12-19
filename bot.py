@@ -432,7 +432,7 @@ def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
         f"Ada yang udah punya {nama_pendek} ini di rumah? Coba kasih rating 1 sampai 10 dong! (Nomor #{no_katalog} di link bio)",
         f"Awalnya ragu sama {nama_pendek} ini, tapi pas lihat detailnya jadi mikir dua kali. Menurut kalian gimana? (Cek #{no_katalog} di link bio)"
     ])
-    return {"hook": hook_text, "judul": judul, "script": script, "komentar_pancingan": komentar}
+    return {"hook": hook_text, "judul": judul, "narasi": script, "script": script, "komentar_pancingan": komentar}
 
 def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
     items = []
