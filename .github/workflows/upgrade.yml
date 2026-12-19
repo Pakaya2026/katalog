@@ -1,4 +1,4 @@
-name: Fix Serper Free Query dan Filter Realistis
+name: Final Fix Scraper Shopee Produktif dan Anti Stok Habis
 on:
   workflow_dispatch:
 
@@ -6,55 +6,52 @@ permissions:
   contents: write
 
 jobs:
-  fix-serper-query:
+  final-fix-scraper:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Hapus Operator Terlarang Serper dan Rapikan Filter
+      - name: Terapkan Perbaikan Final di scraper.py
         run: |
-          cat << 'EOF' > patch_serper.py
+          cat << 'EOF' > patch_final.py
           with open("scraper.py", "r", encoding="utf-8") as f:
               code = f.read()
 
-          # 1. Kembalikan query Serper tanpa operator site:, OR, dan tanda kutip
+          # 1. Fokuskan query Serper ke domain shopee.co.id tanpa operator terlarang
           code = code.replace(
-              'query = f\'site:shopee.co.id ("Shopee Mall" OR "Official Shop") "{keyword}" "terjual"\'',
-              'query = f"shopee mall official shop {keyword} terjual"'
+              'query = f"shopee mall official shop {keyword} terjual"',
+              'query = f"shopee.co.id {keyword} shopee mall"'
           )
           code = code.replace(
-              'query = f\'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") "{keyword}" "terjual"\'',
-              'query = f"shopee komisi xtra official store {keyword} terjual"'
+              'query = f"shopee komisi xtra official store {keyword} terjual"',
+              'query = f"shopee.co.id {keyword} official shop"'
           )
           code = code.replace(
-              'query = f"shopee {keyword}"',
-              'query = f"shopee {keyword} terjual"'
-          )
-
-          # 2. Tolak jika ada 0 terjual atau < 100, tapi tetap loloskan Official/Mall jika Google menyembunyikan angka terjual
-          code = code.replace(
-              "if sold is None or sold < MIN_SOLD:",
-              "if (sold is not None and sold < MIN_SOLD) or '0 terjual' in full_text.lower():"
+              'query = f"shopee {keyword} terjual"',
+              'query = f"shopee.co.id {keyword}"'
           )
 
-          # 3. Tolak jika rating terbaca < 4.9, tapi tetap loloskan Official/Mall jika Google menyembunyikan rich snippet rating
+          # 2. Pastikan mode fallback tetap bisa menjaring produk resmi Shopee walau judul Google tidak menulis badge
           code = code.replace(
-              "if rating is None or rating < MIN_RATING:",
-              "if rating is not None and rating < MIN_RATING:"
+              'filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=True)',
+              'filter_candidates(fallback_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)'
           )
+
+          # 3. Kembalikan minimal harga Jas Hujan ke 65000 agar merek bagus seperti Elmondo/Ibex tidak terbuang
+          code = code.replace('"min_price": 85000,', '"min_price": 65000,')
 
           with open("scraper.py", "w", encoding="utf-8") as f:
               f.write(code)
-          print("Berhasil memperbaiki query Serper & filter realistis!")
+          print("Berhasil menerapkan perbaikan final di scraper.py!")
           EOF
-          python3 -c "import textwrap; s=open('patch_serper.py').read(); open('patch_serper.py','w').write(textwrap.dedent(s))"
-          python3 patch_serper.py
-          rm -f patch_serper.py
+          python3 -c "import textwrap; s=open('patch_final.py').read(); open('patch_final.py','w').write(textwrap.dedent(s))"
+          python3 patch_final.py
+          rm -f patch_final.py
           python3 -m py_compile scraper.py
       - name: Simpan Perubahan ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add scraper.py
-          git diff --staged --quiet || git commit -m "Fix query Serper akun gratis dan filter realistis"
+          git diff --staged --quiet || git commit -m "Final fix scraper: query shopee.co.id dan fallback produktif"
           git pull --rebase origin main
           git push
