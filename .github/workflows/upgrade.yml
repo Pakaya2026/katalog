@@ -1,4 +1,4 @@
-name: Fix KeyError Narasi Pasti Kena di bot.py
+name: Lengkapi Semua Key Script Data di bot.py
 on:
   workflow_dispatch:
 
@@ -6,25 +6,28 @@ permissions:
   contents: write
 
 jobs:
-  fix-narasi-key:
+  fix-all-keys:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tambahkan Key narasi di Return Dict bot.py
+      - name: Tambahkan hook_layar dan Key Lengkap di Return Dict bot.py
         run: |
           python3 -c '
           with open("bot.py", "r", encoding="utf-8") as f:
               code = f.read()
 
-          target = "\"script\": script,"
+          target = "\"hook\": hook_text,"
           if target not in code:
-              raise RuntimeError("Target string tidak ditemukan di bot.py!")
+              raise RuntimeError("Target hook_text tidak ditemukan di bot.py!")
 
-          code = code.replace(target, "\"narasi\": script, \"script\": script,")
+          code = code.replace(
+              target,
+              "\"hook\": hook_text, \"hook_layar\": hook_text, \"deskripsi\": script,"
+          )
 
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(code)
-          print("Sukses menyuntikkan key narasi!")
+          print("Sukses melengkapi hook_layar dan deskripsi!")
           '
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
@@ -32,6 +35,7 @@ jobs:
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add bot.py
-          git diff --staged --quiet || git commit -m "Fix KeyError narasi pada return dict fallback bot.py"
+          git diff --staged --quiet || git commit -m "Tambahkan key hook_layar dan deskripsi di fallback script_data"
           git pull --rebase origin main
           git push
+
