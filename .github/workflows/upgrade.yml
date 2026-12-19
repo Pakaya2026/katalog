@@ -1,4 +1,4 @@
-name: Turunkan Posisi Teks ke Zona Aman Penonton
+name: Upgrade Scraper Filter Komisi Tinggi
 on:
   workflow_dispatch:
 
@@ -6,28 +6,49 @@ permissions:
   contents: write
 
 jobs:
-  adjust-position:
+  upgrade-scraper:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Turunkan Posisi Subtitle dan Lencana Katalog
+      - name: Perketat Filter Mall, Official & Komisi XTRA
         run: |
-          python3 -c '
-          with open("bot.py", "r", encoding="utf-8") as f:
+          cat << 'EOF' > patch_scraper.py
+          with open("scraper.py", "r", encoding="utf-8") as f:
               code = f.read()
 
-          code = code.replace("dot_y = 1235", "dot_y = 1310")
-          code = code.replace("center_y = 1315", "center_y = 1390")
-          code = code.replace("1415,", "1490,")
+          code = code.replace(
+              '"shopee mall", "official shop", "official store", "shopee premium", "star+"',
+              '"shopee mall", "official shop", "official store", "shopee premium", "komisi xtra"'
+          )
 
-          with open("bot.py", "w", encoding="utf-8") as f:
+          code = code.replace('"min_price": 65000,', '"min_price": 85000,')
+
+          code = code.replace(
+              'query = f"shopee mall official shop {keyword} terjual"',
+              'query = f\'site:shopee.co.id ("Shopee Mall" OR "Official Shop") {keyword}\''
+          )
+          code = code.replace(
+              'query = f"shopee {keyword} terjual original"',
+              'query = f\'site:shopee.co.id ("Komisi XTRA" OR "Official Store" OR "Shopee Premium") {keyword}\''
+          )
+
+          code = code.replace(
+              'filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=False)',
+              'filter_candidates(terlaris_results, niche, config, seen_urls, seen_titles, stats, require_badge=(niche != "Jas Hujan"))'
+          )
+
+          with open("scraper.py", "w", encoding="utf-8") as f:
               f.write(code)
-          '
-          python3 -m py_compile bot.py
+          print("Berhasil memperbarui scraper.py")
+          EOF
+          python3 -c "import textwrap; s=open('patch_scraper.py').read(); open('patch_scraper.py','w').write(textwrap.dedent(s))"
+          python3 patch_scraper.py
+          rm -f patch_scraper.py
+          python3 -m py_compile scraper.py
       - name: Simpan Perubahan ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
-          git add bot.py
-          git diff --staged --quiet || git commit -m "Turunkan posisi subtitle dan lencana katalog 75px"
+          git add scraper.py
+          git diff --staged --quiet || git commit -m "Perketat filter scraper ke Mall, Official Store & Komisi XTRA"
           git push
