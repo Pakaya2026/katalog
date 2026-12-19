@@ -1,0 +1,124 @@
+name: Upgrade bot.py ke Formula Viral Fullscreen
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade-viral:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Terapkan Visual Fullscreen, Judul Produk & Variasi Komen
+        run: |
+          cat << 'EOF' > patch_bot.py
+          import re
+
+          with open("bot.py", "r", encoding="utf-8") as f:
+              code = f.read()
+
+          old_fb = '        "judul": f"{hook_text.title()[:42]} #shorts",'
+          new_fb = '        "judul": f"Wajib Punya! {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text.title()[:42]} #shorts",'
+          code = code.replace(old_fb, new_fb)
+
+          old_cmt = '        "komentar_pancingan": f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? 👀 (Kode produk #{no_katalog} ada di link bio ya)"'
+          new_cmt = '''        "komentar_pancingan": random.choice([
+                      f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
+                      f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
+                      f"Kira-kira {nama_pendek} model begini masih worth it gak sih dibeli sekarang? (Pilih #{no_katalog} di link bio)",
+                      f"Kalau buat dipakai harian, kalian lebih suka {nama_pendek} warna gelap atau cerah? (Kode #{no_katalog} di link bio)",
+                      f"Ada yang udah punya {nama_pendek} ini di rumah? Coba kasih rating 1 sampai 10 dong! (Nomor #{no_katalog} di link bio)",
+                      f"Awalnya ragu sama {nama_pendek} ini, tapi pas lihat bahannya jadi mikir dua kali. Menurut kalian gimana? (Cek #{no_katalog} di link bio)"
+                  ])'''
+          code = code.replace(old_cmt, new_cmt)
+
+          code = code.replace(
+              '2. "judul": maksimal 45 karakter, natural, diakhiri #shorts.',
+              '2. "judul": wajib menyebut nama produk utama (contoh: "Wajib Punya! [Nama Produk] #shorts"), maksimal 52 karakter.'
+          )
+          code = code.replace(
+              '6. "komentar_pancingan": 1 pertanyaan santai namun memancing perdebatan/komentar penonton terkait produk ini (tanpa URL link), sekaligus mengingatkan nomor produk #{no_katalog}.',
+              '6. "komentar_pancingan": 1 komentar santai yang SELALU UNIK tiap video (acak antara gaya tanya pengalaman pemakai, voting warna/ukuran, atau minta rating 1-10) menyebut nama produk, tanpa URL link, dan tutup dengan info kode #{no_katalog} di link bio.'
+          )
+
+          new_visual_block = '''def create_slide_background(img_path, out_path):
+              W, H = 1080, 1920
+              canvas = PIL.Image.new("RGBA", (W, H), (15, 23, 42, 255))
+              if img_path and os.path.exists(img_path):
+                  try:
+                      src = PIL.Image.open(img_path).convert("RGBA")
+                      sw, sh = src.size
+                      scale = max(W / sw, H / sh)
+                      nw, nh = int(sw * scale), int(sh * scale)
+                      resized = src.resize((nw, nh), PIL.Image.Resampling.LANCZOS)
+                      left = (nw - W) // 2
+                      top = (nh - H) // 2
+                      cropped = resized.crop((left, top, left + W, top + H))
+                      shade = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 35))
+                      canvas = PIL.Image.alpha_composite(cropped, shade)
+                  except Exception:
+                      pass
+              canvas.convert("RGB").save(out_path, "JPEG", quality=92)
+              return out_path
+
+          def create_product_card_png(img_path, out_path):
+              return None
+
+          def create_static_hud_overlay(hook_text, no_katalog, slide_idx, total_slides, out_path):
+              W, H = 1080, 1920
+              hud = PIL.Image.new("RGBA", (W, H), (0, 0, 0, 0))
+              draw = ImageDraw.Draw(hud)
+              if total_slides > 1:
+                  dot_radius = 7
+                  gap = 24
+                  total_dots_w = (total_slides * dot_radius * 2) + ((total_slides - 1) * (gap - dot_radius * 2))
+                  start_dot_x = SAFE_CENTER_X - (total_dots_w // 2)
+                  dot_y = 1235
+                  for i in range(total_slides):
+                      cx = start_dot_x + i * gap + dot_radius
+                      fill_dot = (255, 255, 255, 240) if i == slide_idx else (255, 255, 255, 100)
+                      draw.ellipse([cx - dot_radius, dot_y - dot_radius, cx + dot_radius, dot_y + dot_radius], fill=fill_dot)
+
+              draw_auto_fit_pill_button(
+                  draw,
+                  f"Link Katalog di Bio  -  Pilih #{no_katalog}",
+                  SAFE_CENTER_X,
+                  1415,
+                  start_font_size=31,
+                  max_box_width=760,
+                  pad_x=36,
+                  pad_y=16,
+                  fill=(15, 23, 42, 205)
+              )
+              hud.save(out_path, "PNG")
+              return out_path'''
+
+          pattern = re.compile(
+              r'def create_slide_background\(img_path, out_path\):.*?def create_subtitle_overlay\(',
+              re.DOTALL
+          )
+          if pattern.search(code):
+              code = pattern.sub(new_visual_block + "\n\ndef create_subtitle_overlay(", code, count=1)
+
+          code = code.replace("center_y = 1185", "center_y = 1315")
+          code = code.replace("center_y = 1285", "center_y = 1315")
+          code = code.replace(
+              "bg_clip = ImageClip(bg_jpg).set_duration(slide_dur)",
+              "bg_clip = ImageClip(bg_jpg).resize(lambda t, d=slide_dur: 1.0 + 0.06 * (t / max(d, 0.1))).set_position('center').set_duration(slide_dur)"
+          )
+
+          with open("bot.py", "w", encoding="utf-8") as f:
+              f.write(code)
+          EOF
+          python3 -c "import textwrap; s=open('patch_bot.py').read(); open('patch_bot.py','w').write(textwrap.dedent(s))"
+          python3 patch_bot.py
+          rm -f patch_bot.py
+          python3 -m py_compile bot.py
+      - name: Simpan bot.py Baru ke Repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add bot.py
+          git diff --staged --quiet || git commit -m "Upgrade visual fullscreen dan variasi auto-komen"
+          git push
