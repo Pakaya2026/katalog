@@ -1,3 +1,107 @@
+def build_clean_catalog_from_records(records):
+    import html
+    seen_ids = set()
+    items = []
+    for r in records:
+        status = str(r.get("status", "")).strip().lower()
+        if status not in ("uploaded", "done", "terunggah"):
+            continue
+        raw_id = str(r.get("id", "")).strip().lstrip("#")
+        if not raw_id:
+            continue
+        norm_id = raw_id.zfill(3) if raw_id.isdigit() else raw_id
+        if norm_id in seen_ids:
+            continue
+        seen_ids.add(norm_id)
+
+        nama = str(r.get("nama_produk") or r.get("nama") or f"Produk Pilihan #{norm_id}").strip()
+        harga = str(r.get("harga") or "Cek Promo di Shopee").strip()
+        keunggulan = str(r.get("keunggulan") or "Produk pilihan terlaris & terpercaya").strip()
+        link = ""
+        for k, v in r.items():
+            if "link" in k.lower() or "url" in k.lower():
+                val = str(v).strip()
+                if val.startswith("http") and "img" not in k.lower() and "image" not in k.lower():
+                    link = val
+                    break
+        img_raw = str(r.get("image_url") or r.get("gambar") or "").strip()
+        img = img_raw.split(",")[0].strip() if img_raw else ""
+        sort_key = int(norm_id) if norm_id.isdigit() else 0
+        items.append({
+            "sort": sort_key,
+            "id": norm_id,
+            "nama": nama,
+            "harga": harga,
+            "keunggulan": keunggulan,
+            "link": link or "https://shopee.co.id",
+            "img": img
+        })
+
+    items.sort(key=lambda x: x["sort"], reverse=True)
+    cards_html = []
+    for it in items:
+        img_tag = f'<img src="{html.escape(it["img"])}" alt="{html.escape(it["nama"])}" loading="lazy">' if it["img"] else ""
+        cards_html.append(
+            f'<div class="card" data-search="{html.escape((it["id"] + " " + it["nama"]).lower())}">'
+            f'<div class="badge">#{html.escape(it["id"])}</div>'
+            f'{img_tag}'
+            f'<div class="info">'
+            f'<h3>{html.escape(it["nama"])}</h3>'
+            f'<p class="desc">{html.escape(it["keunggulan"])}</p>'
+            f'<div class="price">{html.escape(it["harga"])}</div>'
+            f'<a class="btn" href="{html.escape(it["link"])}" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a>'
+            f'</div></div>'
+        )
+
+    top_id = items[0]["id"] if items else "020"
+    full_html = f"""<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Pilihan ID — Rekomendasi Produk Terlaris</title>
+  <style>
+    * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+    body {{ margin: 0; background: #f5f6f8; color: #1f2937; }}
+    header {{ background: linear-gradient(135deg, #ee4d2d, #ff7337); color: #fff; padding: 20px 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,.12); }}
+    header h1 {{ margin: 0 0 6px; font-size: 20px; }}
+    header p {{ margin: 0 0 12px; font-size: 13px; opacity: .95; }}
+    #search {{ width: 100%; max-width: 520px; padding: 11px 14px; border: none; border-radius: 10px; font-size: 15px; outline: none; }}
+    .container {{ max-width: 960px; margin: 16px auto 40px; padding: 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }}
+    .card {{ background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.06); position: relative; display: flex; flex-direction: column; }}
+    .badge {{ position: absolute; top: 10px; left: 10px; background: #111827; color: #fbbf24; font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 13px; }}
+    .card img {{ width: 100%; height: 230px; object-fit: cover; background: #eee; }}
+    .info {{ padding: 14px; display: flex; flex-direction: column; flex: 1; }}
+    .info h3 {{ margin: 0 0 6px; font-size: 15px; line-height: 1.35; }}
+    .desc {{ margin: 0 0 10px; font-size: 13px; color: #6b7280; flex: 1; }}
+    .price {{ font-weight: 700; color: #ee4d2d; margin-bottom: 10px; font-size: 15px; }}
+    .btn {{ display: block; text-align: center; background: #ee4d2d; color: #fff; text-decoration: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 14px; }}
+    .btn:hover {{ background: #d73211; }}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Katalog Pilihan ID</h1>
+    <p>Ketik nomor produk (misal: {top_id}) atau nama barang</p>
+    <input id="search" type="text" placeholder="Cari nomor #001 - #{top_id}..." oninput="filterCards(this.value)">
+  </header>
+  <div class="container" id="grid">
+    {"".join(cards_html)}
+  </div>
+  <script>
+    function filterCards(q) {{
+      q = q.toLowerCase().replace("#", "").trim();
+      document.querySelectorAll(".card").forEach(c => {{
+        c.style.display = c.dataset.search.includes(q) ? "flex" : "none";
+      }});
+    }}
+  </script>
+</body>
+</html>"""
+    build_clean_catalog_from_records(sheet.get_all_records())
+    return len(items)
+
+
 import os
 import re
 import json

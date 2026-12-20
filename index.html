@@ -1,409 +1,101 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Produk Pilihan</title>
-    <style>
-        :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --accent: #ee4d2d;
-            --accent-hover: #d73d1e;
-            --badge: #facc15;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 20px 16px 48px; }
-        .container { max-width: 680px; margin: 0 auto; }
-        header { text-align: center; margin-bottom: 20px; }
-        header h1 { font-size: 1.45rem; margin-bottom: 6px; }
-        header p { color: var(--muted); font-size: 0.9rem; }
-        .search-box { margin-bottom: 20px; }
-        .search-box input {
-            width: 100%; padding: 13px 16px; border-radius: 12px; border: 1px solid #334155;
-            background: var(--card); color: var(--text); font-size: 0.95rem; outline: none;
-        }
-        .search-box input:focus { border-color: var(--accent); }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-        .card {
-            background: var(--card); border-radius: 14px; overflow: hidden;
-            border: 1px solid #334155; display: flex; flex-direction: column;
-        }
-        .thumb { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #0b1120; }
-        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); }
-        .badge {
-            position: absolute; top: 10px; left: 10px; background: var(--badge); color: #0f172a;
-            font-weight: 800; font-size: 0.85rem; padding: 4px 10px; border-radius: 8px;
-        }
-        .info { padding: 14px; display: flex; flex-direction: column; flex: 1; }
-        .info h2 { font-size: 0.98rem; line-height: 1.4; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .price { color: #38bdf8; font-weight: 700; font-size: 0.9rem; margin-bottom: 12px; }
-        .btn {
-            margin-top: auto; display: block; text-align: center; background: var(--accent);
-            color: #fff; text-decoration: none; font-weight: 700; padding: 11px 14px;
-            border-radius: 10px; transition: background 0.2s;
-        }
-        .btn:hover { background: var(--accent-hover); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Pilihan ID — Rekomendasi Produk Terlaris</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f5f6f8; color: #1f2937; }
+    header { background: linear-gradient(135deg, #ee4d2d, #ff7337); color: #fff; padding: 20px 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0 0 12px; font-size: 13px; opacity: .95; }
+    #search { width: 100%; max-width: 520px; padding: 11px 14px; border: none; border-radius: 10px; font-size: 15px; outline: none; }
+    .container { max-width: 960px; margin: 16px auto 40px; padding: 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.06); position: relative; display: flex; flex-direction: column; }
+    .badge { position: absolute; top: 10px; left: 10px; background: #111827; color: #fbbf24; font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+    .card img { width: 100%; height: 230px; object-fit: cover; background: #eee; }
+    .info { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+    .info h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.35; }
+    .desc { margin: 0 0 10px; font-size: 13px; color: #6b7280; flex: 1; }
+    .price { font-weight: 700; color: #ee4d2d; margin-bottom: 10px; font-size: 15px; }
+    .btn { display: block; text-align: center; background: #ee4d2d; color: #fff; text-decoration: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 14px; }
+    .btn:hover { background: #d73211; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Katalog Produk Pilihan</h1>
-            <p>Ketik nomor (#) atau nama barang dari video untuk langsung ke Shopee</p>
-        </header>
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Cari nomor (misal: 015) atau nama produk..." onkeyup="filterCards()">
-        </div>
-        <main class="grid" id="productGrid">
-            
-        <article class="card" id="item-027" data-no="027" data-search="027 rubika jas hujan ponco dan stelan ponco celana mantel hujan kelelawar bahan pvc tebal elastis berkualitas">
-            <div class="thumb">
-                <span class="badge">#027</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134201-81ztg-mwpdm0mnb5l008.webp" alt="RUBIKA Jas Hujan Ponco dan Stelan Ponco Celana Mantel Hujan Kelelawar Bahan PVC Tebal Elastis Berkualitas" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>RUBIKA Jas Hujan Ponco dan Stelan Ponco Celana Mantel Hujan Kelelawar Bahan PVC Tebal Elastis Berkualitas</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/2BHLAjRjSc" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-026" data-no="026" data-search="026 aimon jas hujan setelan jaket celana pria wanita dewasa bahan pvc anti rembes elastis">
-            <div class="thumb">
-                <span class="badge">#026</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-82251-mh4tn9zwigi1ec.webp" alt="Aimon Jas Hujan Setelan Jaket Celana Pria Wanita Dewasa Bahan PVC Anti Rembes Elastis" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Aimon Jas Hujan Setelan Jaket Celana Pria Wanita Dewasa Bahan PVC Anti Rembes Elastis</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/2LalN2R67d" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-025" data-no="025" data-search="025 jas hujan plastik pe dewasa premium disposable mantel ujan ponco transparan lightweight raincoat">
-            <div class="thumb">
-                <span class="badge">#025</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztd-mdwndcmmgzycab.webp" alt="Jas Hujan Plastik PE Dewasa Premium Disposable Mantel Ujan Ponco Transparan Lightweight Raincoat" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Plastik PE Dewasa Premium Disposable Mantel Ujan Ponco Transparan Lightweight Raincoat</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/2VuBZLQSme" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-024" data-no="024" data-search="024 setelan jas hujan ponco celana jumbo mantel ponco + celana mantol jumbo pria wanita anti rembes">
-            <div class="thumb">
-                <span class="badge">#024</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r98s-lpp9udjc8dvpae.webp" alt="Setelan Jas Hujan Ponco Celana Jumbo Mantel Ponco + Celana Mantol jumbo Pria Wanita Anti Rembes" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Setelan Jas Hujan Ponco Celana Jumbo Mantel Ponco + Celana Mantol jumbo Pria Wanita Anti Rembes</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/1CqakZyr9" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-023" data-no="023" data-search="023 baju jas hujan atasan saja bahan pvc 0,25 tebal">
-            <div class="thumb">
-                <span class="badge">#023</span>
-                <img src="https://down-id.img.susercontent.com/file/sg-11134201-825b2-mup90vdy7k78aa@resize_w900_nl.webp" alt="Baju Jas hujan Atasan Saja Bahan PVC 0,25 Tebal" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Baju Jas hujan Atasan Saja Bahan PVC 0,25 Tebal</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/W97BfY4qC" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-023" data-no="023" data-search="023 jas hujan premium super jumbo ponco celana kelelawar by aka">
-            <div class="thumb">
-                <span class="badge">#023</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztd-mwsvesftkz698e.webp" alt="Jas Hujan Premium Super Jumbo Ponco celana kelelawar by AKA" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Premium Super Jumbo Ponco celana kelelawar by AKA</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/BWGn3ZLWA" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-022" data-no="022" data-search="022 jas hujan raincoat anti rembes pria wanita setelan celana bahan pvc 0.25 tebal kuat elastis original by pluto">
-            <div class="thumb">
-                <span class="badge">#022</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztf-mf5hdbz02az014.webp" alt="Jas Hujan Raincoat Anti Rembes Pria Wanita Setelan Celana Bahan PVC 0.25 Tebal Kuat Elastis Original BY PLUTO" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Raincoat Anti Rembes Pria Wanita Setelan Celana Bahan PVC 0.25 Tebal Kuat Elastis Original BY PLUTO</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/gSXNyXRVD" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-022" data-no="022" data-search="022 matar raincoat wanita jas hujan wanita gamis syar&#x27;i muslimah jumbo dewasa bahan pvc karet tebal tahan air dusty pink hijau sage lilac">
-            <div class="thumb">
-                <span class="badge">#022</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7rase-m469tytuh44c7f.webp" alt="Matar Raincoat Wanita Jas Hujan Wanita Gamis Syar&#x27;i Muslimah Jumbo Dewasa Bahan PVC Karet Tebal Tahan Air Dusty Pink Hijau Sage Lilac" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Matar Raincoat Wanita Jas Hujan Wanita Gamis Syar&#x27;i Muslimah Jumbo Dewasa Bahan PVC Karet Tebal Tahan Air Dusty Pink Hijau Sage Lilac</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/LpgzMYiBB" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-021" data-no="021" data-search="021 jas hujan jumbo mantel hujan ponco jumbo kelelawar pria wanita dewasa anti rembes original premium">
-            <div class="thumb">
-                <span class="badge">#021</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r98o-lo04mads5j41a4.webp" alt="Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/qlxaHWoAE" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-020" data-no="020" data-search="020 coverain jas hujan ponco kelelawar premium dewasa pria wanita pvc tebal elastis dusty hitam">
-            <div class="thumb">
-                <span class="badge">#020</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-822wn-mldci9vpel8g0f.webp" alt="Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/115NmaWApF" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-019" data-no="019" data-search="019 omega - jas hujan setelan baju celana pria wanita tebal elastis anti rembes">
-            <div class="thumb">
-                <span class="badge">#019</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztn-mwo5j0gp7gg560.webp" alt="OMEGA - Jas Hujan Setelan Baju Celana Pria Wanita Tebal Elastis Anti Rembes" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>OMEGA - Jas Hujan Setelan Baju Celana Pria Wanita Tebal Elastis Anti Rembes</h2>
-                <p class="price">Cek harga promo di Shopee</p>
-                <a class="btn" href="https://s.shopee.co.id/1BOnytVXUG" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-018" data-no="018" data-search="018 jas hujan axio ax882 original / axio europe 882 100% original">
-            <div class="thumb">
-                <span class="badge">#018</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r98q-lr8k1zmzrbyha9.webp" alt="Jas Hujan Axio AX882 Original / Axio Europe 882 100% Original" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Axio AX882 Original / Axio Europe 882 100% Original</h2>
-                <p class="price">Rp 65.000 - Rp 300.000</p>
-                <a class="btn" href="https://s.shopee.co.id/8AYXpe5kKu" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-017" data-no="017" data-search="017 the originote hyalucera moisturizer gel 50ml">
-            <div class="thumb">
-                <span class="badge">#017</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-8224p-mkap9j8gwvm0d3.webp" alt="The Originote Hyalucera Moisturizer Gel 50mL" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>The Originote Hyalucera Moisturizer Gel 50mL</h2>
-                <p class="price">Rp 40.000 - Rp 250.000</p>
-                <a class="btn" href="https://s.shopee.co.id/5LEK252uXk" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-016" data-no="016" data-search="016 garnier bright complete 30x vitamin c booster serum 50ml">
-            <div class="thumb">
-                <span class="badge">#016</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7rash-m5i7ljudijyaed.webp" alt="Garnier Bright Complete 30x Vitamin C Booster Serum 50ml" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Garnier Bright Complete 30x Vitamin C Booster Serum 50ml</h2>
-                <p class="price">Rp 40.000 - Rp 250.000</p>
-                <a class="btn" href="https://s.shopee.co.id/BWCgagn36" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-015" data-no="015" data-search="015 uv shield sunscreen spf 50++ aqua fresh essence">
-            <div class="thumb">
-                <span class="badge">#015</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-8224v-mgvrj9z3k74e91.webp" alt="UV Shield Sunscreen SPF 50++ Aqua Fresh Essence" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>UV Shield Sunscreen SPF 50++ Aqua Fresh Essence</h2>
-                <p class="price">Rp 40.000 - Rp 250.000</p>
-                <a class="btn" href="https://s.shopee.co.id/2gDXer14C5" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-014" data-no="014" data-search="014 skintific 5x ceramide barrier repair moisture gel">
-            <div class="thumb">
-                <span class="badge">#014</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81zte-mf95lod9tv64ad.webp" alt="skintific 5x ceramide barrier repair moisture gel" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>skintific 5x ceramide barrier repair moisture gel</h2>
-                <p class="price">Rp 40.000 - Rp 250.000</p>
-                <a class="btn" href="https://s.shopee.co.id/1CmTLH589" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-013" data-no="013" data-search="013 gamis crinkle airflow premium dress wanita polos baju muslim kekinian">
-            <div class="thumb">
-                <span class="badge">#013</span>
-                <img src="https://down-id.img.susercontent.com/file/sg-11134201-7rblo-lpky0glb53k307.webp" alt="Gamis Crinkle Airflow Premium Dress Wanita Polos Baju Muslim Kekinian" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Gamis Crinkle Airflow Premium Dress Wanita Polos Baju Muslim Kekinian</h2>
-                <p class="price">Rp 110.000 - Rp 400.000</p>
-                <a class="btn" href="https://s.shopee.co.id/4fyc1TFZnR" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-012" data-no="012" data-search="012 jas hujan model hoodie bahan pvc trbal premium jas hujan pria wanita terbaik">
-            <div class="thumb">
-                <span class="badge">#012</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134201-81ztd-muyxyop8z1tu99.webp" alt="Jas Hujan Model Hoodie Bahan Pvc Trbal Premium Jas Hujan Pria Wanita Terbaik" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Model Hoodie Bahan Pvc Trbal Premium Jas Hujan Pria Wanita Terbaik</h2>
-                <p class="price">Rp 65.000 - Rp 200.000</p>
-                <a class="btn" href="https://s.shopee.co.id/8Krmd2E86c" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-011" data-no="011" data-search="011 jas hujan jumbo mantel hujan ponco jumbo kelelawar pria wanita dewasa anti rembes original premium">
-            <div class="thumb">
-                <span class="badge">#011</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r98o-lo04mads5j41a4.webp" alt="Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium</h2>
-                <p class="price">Rp 65.000 - Rp 200.000</p>
-                <a class="btn" href="https://s.shopee.co.id/8AYMQjElRZ" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-010" data-no="010" data-search="010 jas hujan ponco saja jas hujan kelelawar jumbo jas hujan ponco jumbo ponco kelelawar jumbo jas hujan ponco bahan tebal">
-            <div class="thumb">
-                <span class="badge">#010</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r990-lrmys0epr4op76.webp" alt="Jas Hujan Ponco Saja Jas Hujan Kelelawar Jumbo Jas Hujan Ponco Jumbo Ponco Kelelawar Jumbo Jas Hujan Ponco Bahan Tebal" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan Ponco Saja Jas Hujan Kelelawar Jumbo Jas Hujan Ponco Jumbo Ponco Kelelawar Jumbo Jas Hujan Ponco Bahan Tebal</h2>
-                <p class="price">Rp 65.000 - Rp 200.000</p>
-                <a class="btn" href="https://s.shopee.co.id/80EwEQFOmW" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-009" data-no="009" data-search="009 coverain jas hujan ponco kelelawar premium dewasa pria wanita pvc tebal elastis dusty hitam">
-            <div class="thumb">
-                <span class="badge">#009</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-822wh-mldci9vp8yyofe.webp" alt="Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam</h2>
-                <p class="price">Rp 65.000 - Rp 200.000</p>
-                <a class="btn" href="https://s.shopee.co.id/AUwHD15shz" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-008" data-no="008" data-search="008 jas hujan raincoat setelan rok syar&#x27;i wanita mocca muslimah bahan pvc tebal lentur">
-            <div class="thumb">
-                <span class="badge">#008</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztd-mf29967bz4eh81.webp" alt="Jas Hujan RAINCOAT Setelan Rok Syar&#x27;i Wanita Mocca Muslimah Bahan PVC Tebal Lentur" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas Hujan RAINCOAT Setelan Rok Syar&#x27;i Wanita Mocca Muslimah Bahan PVC Tebal Lentur</h2>
-                <p class="price">Rp 65.000 - Rp 200.000</p>
-                <a class="btn" href="https://s.shopee.co.id/AAJQoP79Nt" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-007" data-no="007" data-search="007 setelan jas hujan ponco celana jumbo mantel ponco + celana mantol jumbo pria wanita anti rembes">
-            <div class="thumb">
-                <span class="badge">#007</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r98t-lpp9udjc5kqtbf.webp" alt="Setelan Jas Hujan Ponco Celana Jumbo Mantel Ponco + Celana Mantol jumbo Pria Wanita Anti Rembes" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Setelan Jas Hujan Ponco Celana Jumbo Mantel Ponco + Celana Mantol jumbo Pria Wanita Anti Rembes</h2>
-                <p class="price">Rp158.400</p>
-                <a class="btn" href="https://s.shopee.co.id/AKcr0i6W2w" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-006" data-no="006" data-search="006 shellasaukia dress eropa set hijab segi empat gamis kondangan syari">
-            <div class="thumb">
-                <span class="badge">#006</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-7r98s-lwiyy7jdnhykf6.webp" alt="Shellasaukia Dress Eropa Set Hijab Segi Empat Gamis Kondangan Syari" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Shellasaukia Dress Eropa Set Hijab Segi Empat Gamis Kondangan Syari</h2>
-                <p class="price">Rp 110.000 - Rp 400.000</p>
-                <a class="btn" href="https://s.shopee.co.id/50bKcq7zZc" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-005" data-no="005" data-search="005 jas hujan pria wanita premium kuat anti sobek mantel hujan setelan baju">
-            <div class="thumb">
-                <span class="badge">#005</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-8224w-mismzbymtgqqf2.webp" alt="Jas hujan pria wanita premium kuat anti sobek Mantel hujan Setelan Baju" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Jas hujan pria wanita premium kuat anti sobek Mantel hujan Setelan Baju</h2>
-                <p class="price">Rp 65.000 - Rp 300.000</p>
-                <a class="btn" href="https://s.shopee.co.id/6AnHe0KcMC" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-004" data-no="004" data-search="004 elephant brand big top jas hujan ponco lengan bahan pvc">
-            <div class="thumb">
-                <span class="badge">#004</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztg-mq4gai5go2rz0e.webp" alt="Elephant Brand BIG TOP Jas Hujan Ponco Lengan Bahan PVC" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Elephant Brand BIG TOP Jas Hujan Ponco Lengan Bahan PVC</h2>
-                <p class="price">Rp 65.000 - Rp 300.000</p>
-                <a class="btn" href="https://s.shopee.co.id/4qHu0gNh85" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        <article class="card" id="item-003" data-no="003" data-search="003 calicoat jas hujan setelan pria wanita bahan pvc tebal anti rembes">
-            <div class="thumb">
-                <span class="badge">#003</span>
-                <img src="https://down-id.img.susercontent.com/file/id-11134207-81ztc-msdkaimnqfii5c@resize_w900_nl.webp" alt="Calicoat Jas Hujan Setelan Pria Wanita Bahan PVC Tebal Anti Rembes" loading="lazy">
-            </div>
-            <div class="info">
-                <h2>Calicoat Jas Hujan Setelan Pria Wanita Bahan PVC Tebal Anti Rembes</h2>
-                <p class="price">Rp 65.000 - Rp 300.000</p>
-                <a class="btn" href="https://s.shopee.co.id/9zzyQ4f7qW" target="_blank" rel="noopener noreferrer">Beli di Shopee &rarr;</a>
-            </div>
-        </article>
-        
-        </main>
-    </div>
-    <script>
-        function filterCards() {
-            const q = document.getElementById('searchInput').value.toLowerCase().trim();
-            const cards = document.querySelectorAll('.card');
-            cards.forEach(c => {
-                const text = c.getAttribute('data-search') || '';
-                c.style.display = text.includes(q) ? 'flex' : 'none';
-            });
-        }
-        window.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search);
-            const qParam = params.get('q') || window.location.hash.replace('#', '');
-            if (qParam) {
-                const input = document.getElementById('searchInput');
-                input.value = qParam;
-                filterCards();
-            }
-        });
-    </script>
+  <header>
+    <h1>Katalog Pilihan ID</h1>
+    <p>Ketik nomor produk (misal: prod_003) atau nama barang</p>
+    <input id="search" type="text" placeholder="Cari nomor #001 - #prod_003..." oninput="filterCards(this.value)">
+  </header>
+  <div class="container" id="grid">
+    <div class="card" data-search="prod_003 calicoat jas hujan setelan pria wanita bahan pvc tebal anti rembes"><div class="badge">#prod_003</div><img src="https://down-id.img.susercontent.com/file/id-11134207-81ztc-msdkaimnqfii5c@resize_w900_nl.webp" alt="Calicoat Jas Hujan Setelan Pria Wanita Bahan PVC Tebal Anti Rembes" loading="lazy"><div class="info"><h3>Calicoat Jas Hujan Setelan Pria Wanita Bahan PVC Tebal Anti Rembes</h3><p class="desc">Wajib sedia di jok motor! Calicoat Jas Hujan Setelan Pria ini praktis dan tangguh dipakai harian. Keunggulannya: Calicoat Jas Hujan Setelan Pria Wanita Bahan PVC Tebal Anti Rembes Cirro Edition Terbaru. Cek varian warna &amp; stok terbarunya sebelum kehabisan!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/877832245/19153017973
+https://shopee.co.id/product/372736190/29236990788" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_004 elephant brand big top jas hujan ponco lengan bahan pvc tebal ..."><div class="badge">#prod_004</div><img src="https://down-id.img.susercontent.com/file/id-11134207-81ztg-mq4gai5go2rz0e.webp" alt="Elephant Brand BIG TOP Jas Hujan Ponco Lengan Bahan PVC Tebal ..." loading="lazy"><div class="info"><h3>Elephant Brand BIG TOP Jas Hujan Ponco Lengan Bahan PVC Tebal ...</h3><p class="desc">Wajib sedia di jok motor! Elephant Brand BIG TOP Jas ini praktis dan tangguh dipakai harian. Keunggulannya: Elephant Brand BIG TOP Jas Hujan Ponco Lengan Bahan PVC Tebal Model Kelelawar Dengan Lengan Karet. Cek varian warna &amp; stok terbarunya sebelum kehabisan!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/332182962/20340609291" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_005 jas hujan pria wanita premium kuat anti sobek mantel hujan setelan baju huj..."><div class="badge">#prod_005</div><img src="https://down-id.img.susercontent.com/file/id-11134207-8224w-mismzbymtgqqf2.webp" alt="Jas hujan pria wanita premium kuat anti sobek Mantel hujan Setelan Baju Huj..." loading="lazy"><div class="info"><h3>Jas hujan pria wanita premium kuat anti sobek Mantel hujan Setelan Baju Huj...</h3><p class="desc">Jangan tunggu basah kuyup di jalan! Jas hujan pria wanita premium ini siap lindungi kamu pas hujan deras. Keunggulannya: Jas hujan pria wanita premium kuat anti sobek Mantel hujan Setelan Baju Hujan Anti Rembes Bahan Tebal Lentur J. Cek varian warna &amp; stok terbarunya sebelum kehabisan!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1706240222/57003856960" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_006 shellasaukia dress eropa set hijab segi empat gamis kondangan syari wanita ..."><div class="badge">#prod_006</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7r98s-lwiyy7jdnhykf6.webp" alt="Shellasaukia Dress Eropa Set Hijab Segi Empat Gamis Kondangan Syari Wanita ..." loading="lazy"><div class="info"><h3>Shellasaukia Dress Eropa Set Hijab Segi Empat Gamis Kondangan Syari Wanita ...</h3><p class="desc">Look mewah tapi tetap ramah di kantong! Shellasaukia Dress Eropa Set Hijab ini bikin penampilan makin rapi dan menawan. Amankan warna favoritmu sekarang mumpung stok masih lengkap!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/13544036/27602906115" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_007 setelan jas hujan ponco celana jumbo mantel ponco + celana mantol jumbo pria wanita anti rembes"><div class="badge">#prod_007</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7r98t-lpp9udjc5kqtbf.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98z-lpp9udjccll1d9.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98r-lpp9udjcb70l6b.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98x-lpp9udjcfepx5e.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98t-lpp9udgjyecxbc.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r992-lpp9udjce05h1d.webp" alt="Setelan Jas Hujan Ponco Celana Jumbo Mantel Ponco + Celana Mantol jumbo Pria Wanita Anti Rembes" loading="lazy"><div class="info"><h3>Setelan Jas Hujan Ponco Celana Jumbo Mantel Ponco + Celana Mantol jumbo Pria Wanita Anti Rembes</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/884989442/25404957957" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_008 jas hujan raincoat setelan rok syar&#x27;i wanita mocca muslimah bahan pvc tebal lentur"><div class="badge">#prod_008</div><img src="https://down-id.img.susercontent.com/file/id-11134207-81ztd-mf29967bz4eh81.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztd-mf29967ldn9rc6.webp
+https://down-id.img.susercontent.com/file/id-11134207-81zti-mf29967lggen27.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztp-mf29967lf1u750.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztq-mf29967lm2off4.webp" alt="Jas Hujan RAINCOAT Setelan Rok Syar&#x27;i Wanita Mocca Muslimah Bahan PVC Tebal Lentur" loading="lazy"><div class="info"><h3>Jas Hujan RAINCOAT Setelan Rok Syar&#x27;i Wanita Mocca Muslimah Bahan PVC Tebal Lentur</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/893233165/18960137536" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_009 coverain jas hujan ponco kelelawar premium dewasa pria wanita pvc tebal elastis dusty hitam"><div class="badge">#prod_009</div><img src="https://down-id.img.susercontent.com/file/id-11134207-822wh-mldci9vp8yyofe.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wm-mldci9vp7ke8fd.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wt-mldci9vpadj438.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wq-mldci9vpbs3k17.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wn-mldci9vpel8g0f.webp" alt="Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam" loading="lazy"><div class="info"><h3>Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/287752323/45204458601" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_010 jas hujan ponco saja jas hujan kelelawar jumbo jas hujan ponco jumbo ponco kelelawar jumbo jas hujan ponco bahan tebal"><div class="badge">#prod_010</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7r990-lrmys0epr4op76.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98o-lrmys0epobjt12.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r990-lrmys0epsj95b0.webp
+https://down-id.img.susercontent.com/file/id-11134207-7rbk6-mafgf5bn67wy42.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztl-mwejtlk6ji18ce.webp" alt="JAS HUJAN PONCO SAJA JAS HUJAN KELELAWAR JUMBO JAS HUJAN PONCO JUMBO PONCO KELELAWAR JUMBO JAS HUJAN PONCO BAHAN TEBAL" loading="lazy"><div class="info"><h3>JAS HUJAN PONCO SAJA JAS HUJAN KELELAWAR JUMBO JAS HUJAN PONCO JUMBO PONCO KELELAWAR JUMBO JAS HUJAN PONCO BAHAN TEBAL</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1184724172/25563241091" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_011 jas hujan jumbo mantel hujan ponco jumbo kelelawar pria wanita dewasa anti rembes original premium"><div class="badge">#prod_011</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7r98o-lo04mads5j41a4.webp
+https://down-id.img.susercontent.com/file/sg-11134201-823pk-mp6imeg4jifj8d.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r992-lo04mads6xohf3.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r990-lo04madsi681f4.webp" alt="Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium" loading="lazy"><div class="info"><h3>Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1111414312/17199480657" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_012 jas hujan model hoodie bahan pvc trbal premium jas hujan pria wanita terbaik bisa cod"><div class="badge">#prod_012</div><img src="https://down-id.img.susercontent.com/file/id-11134201-81ztd-muyxyop8z1tu99.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztn-muyxyo8kfv9lbc.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztn-muyyb755g3r78b.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztk-muyxyoqfurydf1.webp" alt="JAS HUJAN MODEL HOODIE BAHAN PVC TRBAL PREMIUM JAS HUJAN PRIA WANITA TERBAIK BISA COD" loading="lazy"><div class="info"><h3>JAS HUJAN MODEL HOODIE BAHAN PVC TRBAL PREMIUM JAS HUJAN PRIA WANITA TERBAIK BISA COD</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1500085637/27582323023" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_013 gamis crinkle airflow premium dress wanita polos baju muslim kekinian ld 11..."><div class="badge">#prod_013</div><img src="https://down-id.img.susercontent.com/file/sg-11134201-7rblo-lpky0glb53k307.webp
+https://down-id.img.susercontent.com/file/sg-11134201-7rbma-lpky0hbe2xs369.webp
+https://down-id.img.susercontent.com/file/sg-11134201-7rbkb-lpky0fyk2efj2b.webp
+https://down-id.img.susercontent.com/file/sg-11134201-7rbna-lpky0gt2tqcyd4.webp" alt="Gamis Crinkle Airflow Premium Dress Wanita Polos Baju Muslim Kekinian LD 11..." loading="lazy"><div class="info"><h3>Gamis Crinkle Airflow Premium Dress Wanita Polos Baju Muslim Kekinian LD 11...</h3><p class="desc">Look mewah tapi tetap ramah di kantong! Gamis Crinkle Airflow Premium Dress ini bikin penampilan makin rapi dan menawan. Keunggulannya: Chika Dress - Gamis Terbaru Crinkle Airflow Premium Dress Wanita Polos Baju Muslim Kekinian LD 110cm · Butik V. Amankan warna favoritmu sekarang mumpung stok masih lengkap!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1558202/25704511454" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_014 skintific 5x ceramide barrier repair moisture gel"><div class="badge">#prod_014</div><img src="https://down-id.img.susercontent.com/file/id-11134207-81zte-mf95lod9tv64ad.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztj-mf95lod9v9qk74.webp
+https://down-id.img.susercontent.com/file/id-11134207-81zto-mf95lod9wob086.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztm-mf95lod9y2vgae.webp" alt="skintific 5x ceramide barrier repair moisture gel" loading="lazy"><div class="info"><h3>skintific 5x ceramide barrier repair moisture gel</h3><p class="desc">Lagi cari skincare harian yang nyaman di kulit? skintific 5x ceramide barrier repair ini jadi salah satu yang banyak dicari. Keunggulannya: SKINTIFIC 5X CERAMIDE BARRIER REPAIR MOISTURE GEL Terbaru. Cek detail manfaat &amp; promo harganya sekarang!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/30736001/41972380080" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_015 uv shield sunscreen spf 50++ aqua fresh essence"><div class="badge">#prod_015</div><img src="https://down-id.img.susercontent.com/file/id-11134207-8224v-mgvrj9z3k74e91.webp
+https://down-id.img.susercontent.com/file/id-11134207-7rasb-m5f85t4gmytv59.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wk-modhudnggqvj0f.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wr-modhudngfcb336.webp" alt="UV Shield Sunscreen SPF 50++ Aqua Fresh Essence" loading="lazy"><div class="info"><h3>UV Shield Sunscreen SPF 50++ Aqua Fresh Essence</h3><p class="desc">Lagi cari skincare harian yang nyaman di kulit? UV Shield Sunscreen SPF 50++ ini jadi salah satu yang banyak dicari. Keunggulannya: WARDAH UV Shield Sunscreen Gel SPF 35. Cek detail manfaat &amp; promo harganya sekarang!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/8077122/5577737421" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_016 garnier bright complete 30x vitamin c booster serum 50ml"><div class="badge">#prod_016</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7rash-m5i7ljudijyaed.webp
+https://down-id.img.susercontent.com/file/id-11134207-7rbk1-m7hi8kv5f5rgd9.webp
+https://down-id.img.susercontent.com/file/id-11134207-7rbk3-m7homd6bi7x1b5.webp
+https://down-id.img.susercontent.com/file/id-11134207-7ras8-m5i7ljudh5du63.webp" alt="Garnier Bright Complete 30x Vitamin C Booster Serum 50ml" loading="lazy"><div class="info"><h3>Garnier Bright Complete 30x Vitamin C Booster Serum 50ml</h3><p class="desc">Kulit kusam &amp; butuh perawatan praktis? Coba rutin pakai Garnier Bright Complete 30x Vitamin ini biar wajah tampak lebih sehat terawat. Keunggulannya: Garnier Bright Complete 30x Vitamin C Booster Serum 50ml Terbaru. Cek detail manfaat &amp; promo harganya sekarang!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/270965687/16688938201" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_017 the originote hyalucera moisturizer gel 50ml"><div class="badge">#prod_017</div><img src="https://down-id.img.susercontent.com/file/id-11134207-8224p-mkap9j8gwvm0d3.webp
+https://down-id.img.susercontent.com/file/id-11134207-8224y-mkaqldzly6tife.webp
+https://down-id.img.susercontent.com/file/id-11134207-8224s-mkaqldzgsruqa0.webp" alt="The Originote Hyalucera Moisturizer Gel 50mL" loading="lazy"><div class="info"><h3>The Originote Hyalucera Moisturizer Gel 50mL</h3><p class="desc">Lagi cari skincare harian yang nyaman di kulit? The Originote Hyalucera Moisturizer Gel ini jadi salah satu yang banyak dicari. Keunggulannya: The Originote Hyalucera Moisturizer Gel 50mL. Cek detail manfaat &amp; promo harganya sekarang!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/68111/18564650532" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_018 jas hujan axio ax882 original / axio europe 882 100% original"><div class="badge">#prod_018</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7r98q-lr8k1zmzrbyha9.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98z-lr8k1zmzu53d90.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98y-lr8k1zmzrc71dd.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wt-mmvegys6ebk8ab.webp" alt="Jas Hujan Axio AX882 Original / Axio Europe 882 100% Original" loading="lazy"><div class="info"><h3>Jas Hujan Axio AX882 Original / Axio Europe 882 100% Original</h3><p class="desc">Wajib sedia di jok motor! Jas Hujan Axio AX882 Original ini praktis dan tangguh dipakai harian. Keunggulannya: Jas Hujan Axio AX882 Original / Axio Europe 882 100% Original. Cek varian warna &amp; stok terbarunya sebelum kehabisan!</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/205066090/10082820211" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_019 omega - jas hujan setelan baju celana pria wanita tebal elastis anti rembes"><div class="badge">#prod_019</div><img src="https://down-id.img.susercontent.com/file/id-11134207-81ztn-mwo5j0gp7gg560.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztg-mtp3f7sxo1s3a5.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztf-mwo5q88ot8gaf8.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztc-mwo5j0gpehad2a.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztj-mwo5j0gpbo5heb.webp" alt="OMEGA - Jas Hujan Setelan Baju Celana Pria Wanita Tebal Elastis Anti Rembes" loading="lazy"><div class="info"><h3>OMEGA - Jas Hujan Setelan Baju Celana Pria Wanita Tebal Elastis Anti Rembes</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1320064025/26056746402" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_020 coverain jas hujan ponco kelelawar premium dewasa pria wanita pvc tebal elastis dusty hitam"><div class="badge">#prod_020</div><img src="https://down-id.img.susercontent.com/file/id-11134207-822wn-mldci9vpel8g0f.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wk-mldci9vmk1s313.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wt-mldci9vpadj438.webp
+https://down-id.img.susercontent.com/file/id-11134207-822wg-mldci9vphedc17.webp" alt="Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam" loading="lazy"><div class="info"><h3>Coverain Jas Hujan Ponco Kelelawar Premium Dewasa Pria Wanita PVC Tebal Elastis Dusty Hitam</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/287752323/45204458601" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_021 jas hujan jumbo mantel hujan ponco jumbo kelelawar pria wanita dewasa anti rembes original premium"><div class="badge">#prod_021</div><img src="https://down-id.img.susercontent.com/file/id-11134207-7r98o-lo04mads5j41a4.webp
+https://down-id.img.susercontent.com/file/sg-11134201-823pk-mp6imeg4jifj8d.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r98z-lo04mads9qtd1f.webp
+https://down-id.img.susercontent.com/file/id-11134207-7r990-lo04madsi681f4.webp" alt="Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium" loading="lazy"><div class="info"><h3>Jas Hujan Jumbo Mantel Hujan Ponco Jumbo Kelelawar Pria Wanita Dewasa Anti Rembes Original Premium</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/1111414312/17199480657" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_022 jas hujan raincoat anti rembes pria wanita setelan celana bahan pvc 0.25 tebal kuat elastis original by pluto"><div class="badge">#prod_022</div><img src="https://down-id.img.susercontent.com/file/id-11134207-81ztf-mf5hdbz02az014.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztn-mf5hdbxme61b20.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztg-mf5hdbxpjy17e0.webp
+https://down-id.img.susercontent.com/file/id-11134207-81ztk-mf5hdbz6b1u6db.webp" alt="Jas Hujan Raincoat Anti Rembes Pria Wanita Setelan Celana Bahan PVC 0.25 Tebal Kuat Elastis Original BY PLUTO" loading="lazy"><div class="info"><h3>Jas Hujan Raincoat Anti Rembes Pria Wanita Setelan Celana Bahan PVC 0.25 Tebal Kuat Elastis Original BY PLUTO</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/894696331/22603743882" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div><div class="card" data-search="prod_023 baju jas hujan atasan saja bahan pvc 0,25 tebal"><div class="badge">#prod_023</div><img src="https://down-id.img.susercontent.com/file/sg-11134201-825b2-mup90vdy7k78aa@resize_w900_nl.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztd-mtx5q2eq756v17.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztp-mtx5pz8b4zk439.webp
+https://down-id.img.susercontent.com/file/id-11134201-81ztk-mtx5q02go3k02d.webp" alt="Baju Jas hujan Atasan Saja Bahan PVC 0,25 Tebal" loading="lazy"><div class="info"><h3>Baju Jas hujan Atasan Saja Bahan PVC 0,25 Tebal</h3><p class="desc">Produk pilihan terlaris &amp; terpercaya</p><div class="price">Cek Promo di Shopee</div><a class="btn" href="https://shopee.co.id/product/15568103/26500590944" target="_blank" rel="noopener">Cek Promo &amp; Stok di Shopee &rarr;</a></div></div>
+  </div>
+  <script>
+    function filterCards(q) {
+      q = q.toLowerCase().replace("#", "").trim();
+      document.querySelectorAll(".card").forEach(c => {
+        c.style.display = c.dataset.search.includes(q) ? "flex" : "none";
+      });
+    }
+  </script>
 </body>
 </html>
