@@ -23,6 +23,21 @@ def pick_ready_row_by_wib_schedule(records):
 
 
 def build_clean_catalog_from_records(records):
+    try:
+        records = [r for r in records if str(r.get("status", "")).strip().lower() in ("uploaded", "done", "terunggah") and str(r.get("id", "")).strip()]
+        seen = set()
+        uniq = []
+        for r in records:
+            nid = str(r.get("id", "")).strip().lstrip("#").zfill(3)
+            if nid not in seen:
+                seen.add(nid)
+                r["id"] = nid
+                uniq.append(r)
+        uniq.sort(key=lambda x: int(x["id"]) if x["id"].isdigit() else 0, reverse=True)
+        records = uniq
+    except Exception:
+        pass
+
     import html
     seen_ids = set()
     items = []
