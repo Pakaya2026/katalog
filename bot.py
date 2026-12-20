@@ -698,7 +698,7 @@ def create_static_hud_overlay(hook_text, no_katalog, slide_idx, total_slides, ou
         gap = 24
         total_dots_w = (total_slides * dot_radius * 2) + ((total_slides - 1) * (gap - dot_radius * 2))
         start_dot_x = SAFE_CENTER_X - (total_dots_w // 2)
-        dot_y = 1310
+        dot_y = 1375
         for i in range(total_slides):
             cx = start_dot_x + i * gap + dot_radius
             fill_dot = (255, 255, 255, 240) if i == slide_idx else (255, 255, 255, 100)
@@ -708,7 +708,7 @@ def create_static_hud_overlay(hook_text, no_katalog, slide_idx, total_slides, ou
         draw,
         f"Link Katalog di Bio  -  Pilih #{no_katalog}",
         SAFE_CENTER_X,
-        1490,
+        1555,
         start_font_size=31,
         max_box_width=760,
         pad_x=36,
@@ -737,7 +737,7 @@ def create_subtitle_overlay(text_chunk, out_path):
 
     box_w = min(840, max_w + 60)
     box_h = sum(line_heights) + (len(lines) - 1) * 10 + 36
-    center_y = 1390
+    center_y = 1455
     x1 = SAFE_CENTER_X - (box_w // 2)
     y1 = center_y - (box_h // 2)
     x2 = x1 + box_w
