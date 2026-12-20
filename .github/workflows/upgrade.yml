@@ -1,4 +1,4 @@
-name: Lengkapi Semua Key Script Data di bot.py
+name: Turunkan Posisi Teks 65px Lagi di bot.py
 on:
   workflow_dispatch:
 
@@ -6,28 +6,23 @@ permissions:
   contents: write
 
 jobs:
-  fix-all-keys:
+  adjust-position-final:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tambahkan hook_layar dan Key Lengkap di Return Dict bot.py
+      - name: Turunkan Posisi Subtitle dan Lencana Katalog 65px
         run: |
           python3 -c '
           with open("bot.py", "r", encoding="utf-8") as f:
               code = f.read()
 
-          target = "\"hook\": hook_text,"
-          if target not in code:
-              raise RuntimeError("Target hook_text tidak ditemukan di bot.py!")
-
-          code = code.replace(
-              target,
-              "\"hook\": hook_text, \"hook_layar\": hook_text, \"deskripsi\": script,"
-          )
+          code = code.replace("dot_y = 1310", "dot_y = 1375")
+          code = code.replace("center_y = 1390", "center_y = 1455")
+          code = code.replace("1490,", "1555,")
 
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(code)
-          print("Sukses melengkapi hook_layar dan deskripsi!")
+          print("Sukses menurunkan posisi teks 65px!")
           '
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
@@ -35,7 +30,6 @@ jobs:
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add bot.py
-          git diff --staged --quiet || git commit -m "Tambahkan key hook_layar dan deskripsi di fallback script_data"
+          git diff --staged --quiet || git commit -m "Turunkan posisi subtitle dan lencana katalog 65px lagi"
           git pull --rebase origin main
           git push
-
