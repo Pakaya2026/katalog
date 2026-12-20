@@ -1,3 +1,27 @@
+def pick_ready_row_by_wib_schedule(records):
+    from datetime import datetime, timezone, timedelta
+    now_wib = datetime.now(timezone(timedelta(hours=7)))
+    hour = now_wib.hour
+    day_odd = (now_wib.day % 2 == 1)
+
+    rain_kw = ("jas hujan", "mantel", "ponco", "payung", "raincoat", "sepatu anti air", "cover sepatu")
+    outfit_kw = ("baju", "gamis", "koko", "kemeja", "tunik", "hijab", "celana", "jaket", "hoodie", "kaos", "tas", "sepatu", "sandal", "outfit")
+    skin_kw = ("skincare", "serum", "sunscreen", "moisturizer", "sabun", "toner", "cream", "krim", "lotion", "facial", "masker", "parfum", "lip")
+
+    target_kw = rain_kw if hour < 19 else (outfit_kw if day_odd else skin_kw)
+
+    ready_rows = [(idx, r) for idx, r in enumerate(records, start=2) if str(r.get("status", "")).strip().lower() == "ready"]
+    if not ready_rows:
+        return None, None
+
+    for idx, r in ready_rows:
+        title = (str(r.get("kategori", "")) + " " + str(r.get("nama_produk", "")) + " " + str(r.get("nama", ""))).lower()
+        if any(k in title for k in target_kw):
+            return idx, r
+
+    return ready_rows[0]
+
+
 def build_clean_catalog_from_records(records):
     import html
     seen_ids = set()
