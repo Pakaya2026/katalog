@@ -1,3 +1,22 @@
+def _pakaya_niche_copy(prod_code, prod_title="", prod_link=""):
+    import random, json, urllib.request, urllib.parse
+    code = str(prod_code).strip().lstrip("#").zfill(3)
+    t = str(prod_title).strip().lower()
+    if len(t) < 4 and str(prod_link).startswith("http"):
+        try:
+            req = urllib.request.Request(str(prod_link).strip(), headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                t = urllib.parse.unquote(r.geturl()).lower()
+        except Exception:
+            t = str(prod_link).lower()
+    niche = "skin" if any(k in t for k in ("skincare","serum","sunscreen","moisturizer","sabun","toner","cream","krim","lotion","facial","masker","parfum","lip","cleanser")) else ("outfit" if any(k in t for k in ("baju","gamis","koko","kemeja","tunik","hijab","celana","jaket","hoodie","kaos","tas","sepatu","sandal","outfit","dress","rok")) else "rain")
+    with open("copy_pack.json", "r", encoding="utf-8") as jf:
+        d = json.load(jf)[niche]
+    i = random.randrange(len(d["H"]))
+    nl = chr(10)
+    return d["H"][i], d["D"][i].format(c=code) + f"{nl}{nl}Kode Produk: #{code}{nl}#shorts #racunshopee #rekomendasi", d["C"][i].format(c=code)
+
+
 def pick_ready_row_by_wib_schedule(records):
     from datetime import datetime, timezone, timedelta
     now_wib = datetime.now(timezone(timedelta(hours=7)))
@@ -566,7 +585,7 @@ def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
     ])
 
     script = f"{pembuka} {isi} {penutup}"
-    judul = f"{random.choice(['Lagi Viral!', 'Anti Nyesel!', 'Banyak Dicari!', 'Solusi Praktis!', 'Beneran Awet!', 'Kualitas Juara!', 'Stok Terbatas!', 'Rekomendasi Terbaik!', 'Cek Sebelum Habis!', 'Terlaris Minggu Ini!', 'Pilihan Cerdas!', 'Jangan Sampai Kehabisan!', 'Worth It Banget!', 'Auto Langganan!', 'Favorit Banyak Orang!', 'Harga Ramah Kantong!', 'Super Nyaman!', 'Gak Bakal Kecewa!', 'Andalan Harian!', 'Paling Banyak Direview!', 'Bikin Makin Praktis!', 'Diskon Spesial!', 'Best Seller!', 'Cuma Segini Harganya?', 'Siap Pakai Kapan Saja!'])} {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
+    judul = f"{_pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[0]} {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
     komentar = random.choice([
         f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
         f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
@@ -738,7 +757,7 @@ Buat naskah dari data produk berikut:
 
 ATURAN WAJIB:
 1. "hook_layar": maksimal 6 kata HURUF KAPITAL yang bikin orang berhenti scroll (contoh: "STOP BELI JAS HUJAN GAMPANG REMBES!").
-2. "judul": wajib menyebut nama produk utama (contoh: "{random.choice(['Lagi Viral!', 'Anti Nyesel!', 'Banyak Dicari!', 'Solusi Praktis!', 'Beneran Awet!', 'Kualitas Juara!', 'Stok Terbatas!', 'Rekomendasi Terbaik!', 'Cek Sebelum Habis!', 'Terlaris Minggu Ini!', 'Pilihan Cerdas!', 'Jangan Sampai Kehabisan!', 'Worth It Banget!', 'Auto Langganan!', 'Favorit Banyak Orang!', 'Harga Ramah Kantong!', 'Super Nyaman!', 'Gak Bakal Kecewa!', 'Andalan Harian!', 'Paling Banyak Direview!', 'Bikin Makin Praktis!', 'Diskon Spesial!', 'Best Seller!', 'Cuma Segini Harganya?', 'Siap Pakai Kapan Saja!'])} [Nama Produk] #shorts"), maksimal 52 karakter.
+2. "judul": wajib menyebut nama produk utama (contoh: "{_pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[0]} [Nama Produk] #shorts"), maksimal 52 karakter.
 3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 36 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil dan pilih nomor {no_katalog}. DILARANG pakai kata "keunggulan", "fitur", "promo", atau "diskon".
 4. "deskripsi": 2 kalimat cerita singkat pengalaman pakai produk ini (tanpa menyebut harga).
 5. "threads_post": 2 paragraf singkat gaya bercerita untuk Threads (tanpa link di dalamnya).
@@ -1045,7 +1064,7 @@ def auto_reply_youtube_comments(youtube=None, max_videos=5):
                         body={
                             "snippet": {
                                 "parentId": comment_id,
-                                "textOriginal": random.choice(reply_options)
+                                "textOriginal": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[2]
                             }
                         }
                     ).execute()
@@ -1078,7 +1097,7 @@ def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
     body = {
         "snippet": {
             "title": script_data["judul"],
-            "description": desc_text,
+            "description": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[1],
             "tags": ["shorts", "racunshopee", "shopeehaul", f"produk{no_katalog}"],
             "categoryId": "22"
         },
@@ -1104,7 +1123,7 @@ def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
                     "videoId": video_id,
                     "topLevelComment": {
                         "snippet": {
-                            "textOriginal": bait_text
+                            "textOriginal": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[2]
                         }
                     }
                 }
@@ -1164,7 +1183,7 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
         with open(video_path, "rb") as vf:
             r = requests.post(
                 f"https://graph-video.facebook.com/v19.0/{page_id}/videos",
-                data={"access_token": token, "description": desc},
+                data={"access_token": token, "description": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[1]},
                 files={"source": vf},
                 timeout=60
             )
