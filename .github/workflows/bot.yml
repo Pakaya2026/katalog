@@ -18,6 +18,7 @@ on:
     - cron: '53 0,13 10 10 *'
     - cron: '53 0,13 11 11 *'
     - cron: '53 0,13 12 12 *'
+    - cron: '53 0,13 25 * *'
 
 permissions:
   contents: write
