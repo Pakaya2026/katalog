@@ -1461,3 +1461,73 @@ try:
         print(f"Katalog index.html berhasil dibersihkan menjadi {len(_items)} kartu unik!")
 except Exception as _e:
     print("Info pembersih katalog:", _e)
+
+def _pakaya_rebuild_index(records):
+    import html as _html
+    seen, items = set(), []
+    for r in records:
+        rl = {str(k).strip().lower(): str(v).strip() for k, v in r.items()}
+        st = rl.get("status", "")
+        if st.lower() not in ("uploaded", "done", "terunggah"):
+            continue
+        rid = (rl.get("id") or rl.get("kode") or rl.get("no") or "").lstrip("#").strip()
+        if not rid:
+            continue
+        nid = rid.zfill(3) if rid.isdigit() else rid
+        if nid in seen:
+            continue
+        seen.add(nid)
+
+        nama = rl.get("nama_produk") or rl.get("nama") or rl.get("produk") or rl.get("judul") or f"Produk Pilihan #{nid}"
+        harga = rl.get("harga") or "Cek harga promo di Shopee"
+        link = next((v for k, v in rl.items() if ("link" in k or "url" in k) and v.startswith("http") and "img" not in k and "image" not in k), "https://shopee.co.id")
+        img = (rl.get("image_url") or rl.get("gambar") or rl.get("foto") or "").split(",")[0].strip()
+        items.append((int(nid) if nid.isdigit() else 0, nid, nama, harga, link, img))
+
+    items.sort(key=lambda x: x[0], reverse=True)
+    lt = chr(60)
+    cards = []
+    for _, nid, nama, harga, link, img in items:
+        im = f'{lt}img src="{_html.escape(img)}" alt="{_html.escape(nama)}" loading="lazy">' if img else ""
+        cards.append(
+            f'{lt}div class="card" data-search="{_html.escape((nid + " " + nama).lower())}">'
+            f'{lt}div class="badge">#{_html.escape(nid)}{lt}/div>{im}'
+            f'{lt}div class="info">{lt}h3>{_html.escape(nama)}{lt}/h3>'
+            f'{lt}div class="price">{_html.escape(harga)}{lt}/div>'
+            f'{lt}a class="btn" href="{_html.escape(link)}" target="_blank" rel="noopener">Beli di Shopee &rarr;{lt}/a>{lt}/div>{lt}/div>'
+        )
+
+    top = items[0][1] if items else "027"
+    page = (
+        f'{lt}!DOCTYPE html>{lt}html lang="id">{lt}head>{lt}meta charset="UTF-8">'
+        f'{lt}meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'{lt}title>Katalog Produk Pilihan{lt}/title>{lt}style>'
+        '*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+        'body{margin:0;background:#0f172a;color:#f8fafc}'
+        'header{padding:22px 16px 12px;text-align:center;position:sticky;top:0;background:#0f172a;z-index:10}'
+        'header h1{margin:0 0 6px;font-size:22px}header p{margin:0 0 14px;font-size:13px;color:#94a3b8}'
+        '#search{width:100%;max-width:680px;padding:13px 16px;border:1px solid #334155;background:#1e293b;color:#fff;border-radius:12px;font-size:15px;outline:none}'
+        '.container{max-width:960px;margin:12px auto 40px;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}'
+        '.card{background:#1e293b;border:1px solid #334155;border-radius:16px;overflow:hidden;position:relative;display:flex;flex-direction:column}'
+        '.badge{position:absolute;top:12px;left:12px;background:#facc15;color:#0f172a;font-weight:800;padding:5px 12px;border-radius:999px;font-size:13px}'
+        '.card img{width:100%;height:270px;object-fit:cover;background:#fff}'
+        '.info{padding:16px;display:flex;flex-direction:column;flex:1}'
+        '.info h3{margin:0 0 8px;font-size:15px;line-height:1.4;flex:1}'
+        '.price{font-weight:600;color:#38bdf8;margin-bottom:12px;font-size:14px}'
+        '.btn{display:block;text-align:center;background:#ea580c;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:700;font-size:15px}'
+        '.btn:hover{background:#c2410c}'
+        f'{lt}/style>{lt}/head>{lt}body>{lt}header>{lt}h1>Katalog Produk Pilihan{lt}/h1>'
+        f'{lt}p>Ketik nomor (#) atau nama barang dari video untuk langsung ke Shopee{lt}/p>'
+        f'{lt}input id="search" placeholder="Cari nomor (misal: {top}) atau nama produk..." oninput="filterCards(this.value)">'
+        f'{lt}/header>{lt}div class="container">{"".join(cards)}{lt}/div>'
+        f'{lt}script>function filterCards(q){{q=q.toLowerCase().replace("#","").trim();document.querySelectorAll(".card").forEach(c=>c.style.display=c.dataset.search.includes(q)?"flex":"none")}}{lt}/script>'
+        f'{lt}/body>{lt}/html>'
+    )
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(page)
+    print(f"SUKSES: index.html dibangun ulang dengan {len(items)} produk unik!")
+
+try:
+    _pakaya_rebuild_index(sheet.get_all_records())
+except Exception as _err:
+    print('Rebuild skip:', _err)
