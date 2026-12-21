@@ -1531,3 +1531,26 @@ try:
     _pakaya_rebuild_index(sheet.get_all_records())
 except Exception as _err:
     print('Rebuild skip:', _err)
+
+def _pakaya_polish_index_file():
+    import re
+    with open("index.html", "r", encoding="utf-8") as f:
+        h = f.read()
+    h = re.sub(r"#prod_(\d+)", r"#\1", h, flags=re.IGNORECASE)
+    h = re.sub(r'(https://[^\s"]+\.(?:webp|jpg|jpeg|png))(?=https://)', r'\1 ', h, flags=re.IGNORECASE)
+    h = re.sub(r'src="(https://[^\s"]+\.(?:webp|jpg|jpeg|png))\s+https://[^"]+"', r'src="\1"', h, flags=re.IGNORECASE)
+    cards = re.findall(r'(<div class="card".*?</div>\s*</div>)', h, flags=re.DOTALL)
+    if len(cards) > 1:
+        first_id_m = re.search(r"#(\d+)", cards[0])
+        last_id_m = re.search(r"#(\d+)", cards[-1])
+        if first_id_m and last_id_m and int(first_id_m.group(1)) < int(last_id_m.group(1)):
+            s = h.find(cards[0])
+            e = h.rfind(cards[-1]) + len(cards[-1])
+            h = h[:s] + "\n".join(reversed(cards)) + h[e:]
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(h)
+
+try:
+    _pakaya_polish_index_file()
+except Exception:
+    pass
