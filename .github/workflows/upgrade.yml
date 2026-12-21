@@ -1,4 +1,4 @@
-name: Rapikan Nomor dan Gambar di index.html
+name: Balik Urutan Kartu Terbaru ke Atas
 on:
   workflow_dispatch:
 
@@ -6,57 +6,69 @@ permissions:
   contents: write
 
 jobs:
-  polish-index:
+  reverse-cards:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Rapikan index.html Sekarang dan Kunci di Akhir bot.py
+      - name: Balik Urutan Kartu Terbaru ke Atas dan Kunci di bot.py
         run: |
-          cat << 'EOF' > polish_all.py
+          cat << 'EOF' > fix_order.py
           import re
 
-          POLISH_FUNC = '''def _pakaya_polish_index_file():
+          ORDER_FUNC = '''def _pakaya_sort_cards_newest_first():
               import re
               with open("index.html", "r", encoding="utf-8") as f:
                   h = f.read()
               h = re.sub(r"#prod_(\\d+)", r"#\\1", h, flags=re.IGNORECASE)
               h = re.sub(r'(https://[^\\s"]+\\.(?:webp|jpg|jpeg|png))(?=https://)', r'\\1 ', h, flags=re.IGNORECASE)
               h = re.sub(r'src="(https://[^\\s"]+\\.(?:webp|jpg|jpeg|png))\\s+https://[^"]+"', r'src="\\1"', h, flags=re.IGNORECASE)
-              cards = re.findall(r'(<div class="card".*?</div>\\s*</div>)', h, flags=re.DOTALL)
-              if len(cards) > 1:
-                  first_id_m = re.search(r"#(\\d+)", cards[0])
-                  last_id_m = re.search(r"#(\\d+)", cards[-1])
-                  if first_id_m and last_id_m and int(first_id_m.group(1)) < int(last_id_m.group(1)):
-                      s = h.find(cards[0])
-                      e = h.rfind(cards[-1]) + len(cards[-1])
-                      h = h[:s] + "\\n".join(reversed(cards)) + h[e:]
+
+              parts = h.split('<div class="card"')
+              if len(parts) > 2:
+                  head = parts[0]
+                  raw_cards = ['<div class="card"' + p for p in parts[1:]]
+                  last_card = raw_cards[-1]
+                  tail_idx = last_card.find('</div>\\n  </div>')
+                  if tail_idx == -1:
+                      tail_idx = last_card.find('</div>\\n</div>')
+                  if tail_idx != -1:
+                      tail = last_card[tail_idx + 6:]
+                      raw_cards[-1] = last_card[:tail_idx + 6]
+                  else:
+                      tail = ""
+                  def card_num(c):
+                      m = re.search(r"#(\\d+)", c)
+                      return int(m.group(1)) if m else 0
+                  raw_cards.sort(key=card_num, reverse=True)
+                  h = head + "".join(raw_cards) + tail
+
               with open("index.html", "w", encoding="utf-8") as f:
                   f.write(h)
           '''
 
-          exec(POLISH_FUNC)
-          _pakaya_polish_index_file()
+          exec(ORDER_FUNC)
+          _pakaya_sort_cards_newest_first()
 
           with open("bot.py", "r", encoding="utf-8") as f:
               bot = f.read()
 
-          if "_pakaya_polish_index_file" not in bot:
-              bot = bot.rstrip() + "\n\n" + POLISH_FUNC.strip() + "\n\ntry:\n    _pakaya_polish_index_file()\nexcept Exception:\n    pass\n"
+          if "_pakaya_sort_cards_newest_first" not in bot:
+              bot = bot.rstrip() + "\n\n" + ORDER_FUNC.strip() + "\n\ntry:\n    _pakaya_sort_cards_newest_first()\nexcept Exception:\n    pass\n"
               with open("bot.py", "w", encoding="utf-8") as f:
                   f.write(bot)
-          print("Sukses merapikan index.html (#026 paling atas) dan mengunci di akhir bot.py!")
+          print("Urutan kartu berhasil dibalik (#026 paling atas)!")
           EOF
-          python3 polish_all.py
-          rm -f polish_all.py
+          python3 fix_order.py
+          rm -f fix_order.py
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add index.html bot.py
-          git diff --staged --quiet || git commit -m "Urutkan produk terbaru di atas (#026) dan rapikan gambar"
+          git diff --staged --quiet || git commit -m "Urutkan kartu produk terbaru (#026) ke paling atas"
           git pull --rebase origin main
           git push
