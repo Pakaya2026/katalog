@@ -1,4 +1,4 @@
-name: Tambah Kolom Timestamp Otomatis di Google Sheets
+name: Upgrade Kata Kunci 3 Niche Lengkap
 on:
   workflow_dispatch:
 
@@ -6,14 +6,14 @@ permissions:
   contents: write
 
 jobs:
-  add-timestamp-col:
+  upgrade-3-niche-keywords:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Pasang Pencatat Timestamp WIB di Samping Kolom Status
+      - name: Perbarui Kata Kunci 3 Niche di bot.py
         run: |
           python3 - << 'EOF'
           import re
@@ -21,40 +21,33 @@ jobs:
           with open("bot.py", "r", encoding="utf-8") as f:
               bot = f.read()
 
-          ts_helper = '''def _pakaya_write_timestamp(ws, row_num):
-              try:
-                  from datetime import datetime, timezone, timedelta
-                  wib = timezone(timedelta(hours=7))
-                  now_str = datetime.now(wib).strftime("%Y-%m-%d %H:%M:%S WIB")
-                  headers = [str(h).strip().lower() for h in ws.row_values(1)]
-                  if "timestamp" in headers:
-                      ts_col = headers.index("timestamp") + 1
-                  elif "status" in headers:
-                      st_col = headers.index("status") + 1
-                      ts_col = st_col + 1
-                      ws.update_cell(1, ts_col, "timestamp")
-                  else:
-                      ts_col = len(headers) + 1
-                      ws.update_cell(1, ts_col, "timestamp")
-                  ws.update_cell(row_num, ts_col, now_str)
-                  print(f"Timestamp tercatat di baris {row_num}: {now_str}")
-              except Exception as e:
-                  print("Info timestamp:", e)
-          '''
-
-          if "def _pakaya_write_timestamp(" not in bot:
-              bot = ts_helper + "\n\n" + bot
-
-          bot = re.sub(
-              r'^([ \t]*)(\w+)\.update_cell\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*["\']Uploaded["\']\s*\)',
-              r'\1\2.update_cell(\3, \4, "Uploaded")\n\1_pakaya_write_timestamp(\2, \3)',
-              bot,
-              flags=re.MULTILINE
+          kw_block = (
+              '    t = t.replace("-", " ").replace("_", " ")\n'
+              '    rain_kw = ("jas hujan","mantel","ponco","payung","raincoat","sepatu anti air","cover sepatu","mantol","kelelawar","sarung tangan","sarung jok","sarung hp","sarung galon","stelan hujan","setelan hujan","jas hujan gamis","jas hujan syari","jas hujan rok","jas hujan anak","ponco lengan","ponco celana","jas hujan transparan","disposable raincoat","pvc 0.25","pvc 0,25","anti rembes","waterproof","jas sepatu","cover tas","rain cover","payung lipat","payung transparan","payung golf")\n'
+              '    skin_kw = ("skincare","serum","sunscreen","suncsreen","sun screen","sunblock","spf 30","spf 40","spf 50","pa+++","sun stick","moisturizer","ceramide","niacinamide","sabun","toner","essence","cream","krim","lotion","facial","masker","parfum","lip tint","lip cream","lip balm","lip gloss","cleanser","micellar","body wash","body lotion","body scrub","lulur","deodorant","deodoran","shampoo","sampo","conditioner","mist","edp","edt","salicylic","hyaluronic","retinol","centella","cica","panthenol","glycolic","vitamin c","face wash","facial wash","gel cleanser","peeling","exfoliating","sheet mask","clay mask","sleeping mask","eye cream","acne patch","spot gel","setting spray","body serum","body butter","hand cream","lip serum","lip mask")\n'
+              '    outfit_kw = ("baju","gamis","koko","kemeja","tunik","hijab","jilbab","pashmina","khimar","celana","jaket","hoodie","kaos","tas wanita","tas selempang","ransel","sepatu","sandal","outfit","dress","rok","lebaran","idul fitri","idulfitri","ramadan","ramadhan","mukena","sarung","wadimor","atlas","sajadah","peci","songkok","kopiah","kaftan","abaya","sarimbit","couple keluarga","baju muslim","kurta","qurta","jubbah","jubah","thobe","kemko","baju takwa","baju taqwa","manset","inner dress","outer brokat","brukat","crinkle","ceruty","voal","bergo","mukena travel","mukena dewasa","mukena anak","bhs","gajah duduk","mangga","sapphire","ardiles","tasbih","sajadah travel","sajadah turki","peci rajut","songkok nasional","flatshoes","flat shoes","heels","wedges","loafers","selop","sandal kulit","tote bag","shoulder bag","sling bag","nastar","kastengel","kaastengels","putri salju","lidah kucing","sagu keju","kue semprit","kue kacang","kue lebaran","kue kering","cookies lebaran","kacang bawang","kacang mete","kacang mede","emping","rengginang","kurma","ajwa","sukari","medjool","khalas","tunisia","coklat arab","cokelat arab","kismis","arabian mix","sirup","marjan","abc squash","nata de coco","kolang kaling","selasih","hampers lebaran","hampers kue","parcel lebaran","parsel lebaran","toples kue","toples lebaran","toples kedap")\n'
+              '    niche = "rain" if any(k in t for k in rain_kw) else ("skin" if any(k in t for k in skin_kw) else ("outfit" if any(k in t for k in outfit_kw) else "rain"))'
           )
 
+          m = re.search(r"def _pakaya_niche_copy\(.*?(?=\ndef |\Z)", bot, flags=re.DOTALL)
+          if not m:
+              raise SystemExit("Fungsi _pakaya_niche_copy tidak ditemukan di bot.py")
+
+          fn_text = m.group(0)
+          fn_new, n = re.subn(
+              r'^[ \t]*(?:non_ibadah|rain_kw|ain_kw|skin_kw|outfit_kw|niche)\s*=.*(?:\n[ \t]*(?:non_ibadah|rain_kw|ain_kw|skin_kw|outfit_kw|niche)\s*=.*)*',
+              kw_block,
+              fn_text,
+              count=1,
+              flags=re.MULTILINE
+          )
+          if n == 0:
+              raise SystemExit("Blok kata kunci di dalam _pakaya_niche_copy tidak ditemukan")
+
+          bot = bot[:m.start()] + fn_new + bot[m.end():]
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(bot)
-          print("Sukses menambahkan pencatat kolom timestamp otomatis!")
+          print("Berhasil memperbarui kata kunci 3 niche di bot.py!")
           EOF
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
@@ -62,6 +55,6 @@ jobs:
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
           git add bot.py
-          git diff --staged --quiet || git commit -m "Catat kolom timestamp WIB otomatis di samping status Google Sheets"
+          git diff --staged --quiet || git commit -m "Upgrade kata kunci lengkap 3 niche termasuk suncsreen dan makanan Lebaran"
           git pull --rebase origin main
           git push
