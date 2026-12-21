@@ -1384,3 +1384,80 @@ def run_bot():
 
 if __name__ == "__main__":
     run_bot()
+
+# === PEMBERSIH OTOMATIS KATALOG ANTI-DOBEL (PAKAYA) ===
+try:
+    import os as _os, json as _json, html as _html
+    import gspread as _gspread
+    from oauth2client.service_account import ServiceAccountCredentials as _SAC
+
+    _creds_raw = _os.environ.get("GSHEET_CREDENTIALS_JSON") or _os.environ.get("GOOGLE_CREDENTIALS") or ""
+    _sheet_url = _os.environ.get("GOOGLE_SHEET_URL") or _os.environ.get("SHEET_URL") or ""
+    if _creds_raw and _sheet_url:
+        _s1 = "https" + "://" + "spreadsheets." + "google." + "com/feeds"
+        _s2 = "https" + "://" + "www.googleapis." + "com/auth/drive"
+        _gc = _gspread.authorize(_SAC.from_json_keyfile_dict(_json.loads(_creds_raw), [_s1, _s2]))
+        _recs = _gc.open_by_url(_sheet_url).sheet1.get_all_records()
+
+        _seen, _items = set(), []
+        for _r in _recs:
+            if str(_r.get("status", "")).strip().lower() not in ("uploaded", "done", "terunggah"):
+                continue
+            _rid = str(_r.get("id", "")).strip().lstrip("#")
+            if not _rid:
+                continue
+            _nid = _rid.zfill(3) if _rid.isdigit() else _rid
+            if _nid in _seen:
+                continue
+            _seen.add(_nid)
+
+            _nama = str(_r.get("nama_produk") or _r.get("nama") or f"Produk Pilihan #{_nid}").strip()
+            _harga = str(_r.get("harga") or "Cek harga promo di Shopee").strip()
+            _link = next((str(_v).strip() for _k, _v in _r.items() if ("link" in _k.lower() or "url" in _k.lower()) and str(_v).strip().startswith("http") and "img" not in _k.lower() and "image" not in _k.lower()), "https://shopee.co.id")
+            _img = str(_r.get("image_url") or _r.get("gambar") or "").split(",")[0].strip()
+            _items.append((int(_nid) if _nid.isdigit() else 0, _nid, _nama, _harga, _link, _img))
+
+        _items.sort(key=lambda _x: _x[0], reverse=True)
+        _lt = chr(60)
+        _cards = []
+        for _, _nid, _nama, _harga, _link, _img in _items:
+            _im = f'{_lt}img src="{_html.escape(_img)}" alt="{_html.escape(_nama)}" loading="lazy">' if _img else ""
+            _cards.append(
+                f'{_lt}div class="card" data-search="{_html.escape((_nid + " " + _nama).lower())}">'
+                f'{_lt}div class="badge">#{_html.escape(_nid)}{_lt}/div>{_im}'
+                f'{_lt}div class="info">{_lt}h3>{_html.escape(_nama)}{_lt}/h3>'
+                f'{_lt}div class="price">{_html.escape(_harga)}{_lt}/div>'
+                f'{_lt}a class="btn" href="{_html.escape(_link)}" target="_blank" rel="noopener">Beli di Shopee &rarr;{_lt}/a>{_lt}/div>{_lt}/div>'
+            )
+
+        _top = _items[0][1] if _items else "027"
+        _page = (
+            f'{_lt}!DOCTYPE html>{_lt}html lang="id">{_lt}head>{_lt}meta charset="UTF-8">'
+            f'{_lt}meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'{_lt}title>Katalog Produk Pilihan{_lt}/title>{_lt}style>'
+            '*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+            'body{margin:0;background:#0f172a;color:#f8fafc}'
+            'header{padding:22px 16px 12px;text-align:center;position:sticky;top:0;background:#0f172a;z-index:10}'
+            'header h1{margin:0 0 6px;font-size:22px}header p{margin:0 0 14px;font-size:13px;color:#94a3b8}'
+            '#search{width:100%;max-width:680px;padding:13px 16px;border:1px solid #334155;background:#1e293b;color:#fff;border-radius:12px;font-size:15px;outline:none}'
+            '.container{max-width:960px;margin:12px auto 40px;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}'
+            '.card{background:#1e293b;border:1px solid #334155;border-radius:16px;overflow:hidden;position:relative;display:flex;flex-direction:column}'
+            '.badge{position:absolute;top:12px;left:12px;background:#facc15;color:#0f172a;font-weight:800;padding:5px 12px;border-radius:999px;font-size:13px}'
+            '.card img{width:100%;height:270px;object-fit:cover;background:#fff}'
+            '.info{padding:16px;display:flex;flex-direction:column;flex:1}'
+            '.info h3{margin:0 0 8px;font-size:15px;line-height:1.4;flex:1}'
+            '.price{font-weight:600;color:#38bdf8;margin-bottom:12px;font-size:14px}'
+            '.btn{display:block;text-align:center;background:#ea580c;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:700;font-size:15px}'
+            '.btn:hover{background:#c2410c}'
+            f'{_lt}/style>{_lt}/head>{_lt}body>{_lt}header>{_lt}h1>Katalog Produk Pilihan{_lt}/h1>'
+            f'{_lt}p>Ketik nomor (#) atau nama barang dari video untuk langsung ke Shopee{_lt}/p>'
+            f'{_lt}input id="search" placeholder="Cari nomor (misal: {_top}) atau nama produk..." oninput="filterCards(this.value)">'
+            f'{_lt}/header>{_lt}div class="container">{"".join(_cards)}{_lt}/div>'
+            f'{_lt}script>function filterCards(q){{q=q.toLowerCase().replace("#","").trim();document.querySelectorAll(".card").forEach(c=>c.style.display=c.dataset.search.includes(q)?"flex":"none")}}{_lt}/script>'
+            f'{_lt}/body>{_lt}/html>'
+        )
+        with open("index.html", "w", encoding="utf-8") as _f:
+            _f.write(_page)
+        print(f"Katalog index.html berhasil dibersihkan menjadi {len(_items)} kartu unik!")
+except Exception as _e:
+    print("Info pembersih katalog:", _e)
