@@ -566,7 +566,7 @@ def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
     ])
 
     script = f"{pembuka} {isi} {penutup}"
-    judul = f"Wajib Punya! {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
+    judul = f"{random.choice(['Lagi Viral!', 'Anti Nyesel!', 'Banyak Dicari!', 'Solusi Praktis!', 'Beneran Awet!', 'Kualitas Juara!', 'Stok Terbatas!', 'Rekomendasi Terbaik!', 'Cek Sebelum Habis!', 'Terlaris Minggu Ini!', 'Pilihan Cerdas!', 'Jangan Sampai Kehabisan!', 'Worth It Banget!', 'Auto Langganan!', 'Favorit Banyak Orang!', 'Harga Ramah Kantong!', 'Super Nyaman!', 'Gak Bakal Kecewa!', 'Andalan Harian!', 'Paling Banyak Direview!', 'Bikin Makin Praktis!', 'Diskon Spesial!', 'Best Seller!', 'Cuma Segini Harganya?', 'Siap Pakai Kapan Saja!'])} {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
     komentar = random.choice([
         f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
         f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
@@ -738,7 +738,7 @@ Buat naskah dari data produk berikut:
 
 ATURAN WAJIB:
 1. "hook_layar": maksimal 6 kata HURUF KAPITAL yang bikin orang berhenti scroll (contoh: "STOP BELI JAS HUJAN GAMPANG REMBES!").
-2. "judul": wajib menyebut nama produk utama (contoh: "Wajib Punya! [Nama Produk] #shorts"), maksimal 52 karakter.
+2. "judul": wajib menyebut nama produk utama (contoh: "{random.choice(['Lagi Viral!', 'Anti Nyesel!', 'Banyak Dicari!', 'Solusi Praktis!', 'Beneran Awet!', 'Kualitas Juara!', 'Stok Terbatas!', 'Rekomendasi Terbaik!', 'Cek Sebelum Habis!', 'Terlaris Minggu Ini!', 'Pilihan Cerdas!', 'Jangan Sampai Kehabisan!', 'Worth It Banget!', 'Auto Langganan!', 'Favorit Banyak Orang!', 'Harga Ramah Kantong!', 'Super Nyaman!', 'Gak Bakal Kecewa!', 'Andalan Harian!', 'Paling Banyak Direview!', 'Bikin Makin Praktis!', 'Diskon Spesial!', 'Best Seller!', 'Cuma Segini Harganya?', 'Siap Pakai Kapan Saja!'])} [Nama Produk] #shorts"), maksimal 52 karakter.
 3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 36 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil dan pilih nomor {no_katalog}. DILARANG pakai kata "keunggulan", "fitur", "promo", atau "diskon".
 4. "deskripsi": 2 kalimat cerita singkat pengalaman pakai produk ini (tanpa menyebut harga).
 5. "threads_post": 2 paragraf singkat gaya bercerita untuk Threads (tanpa link di dalamnya).
