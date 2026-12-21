@@ -1554,3 +1554,38 @@ try:
     _pakaya_polish_index_file()
 except Exception:
     pass
+
+def _pakaya_sort_cards_newest_first():
+    import re
+    with open("index.html", "r", encoding="utf-8") as f:
+        h = f.read()
+    h = re.sub(r"#prod_(\d+)", r"#\1", h, flags=re.IGNORECASE)
+    h = re.sub(r'(https://[^\s"]+\.(?:webp|jpg|jpeg|png))(?=https://)', r'\1 ', h, flags=re.IGNORECASE)
+    h = re.sub(r'src="(https://[^\s"]+\.(?:webp|jpg|jpeg|png))\s+https://[^"]+"', r'src="\1"', h, flags=re.IGNORECASE)
+
+    parts = h.split('<div class="card"')
+    if len(parts) > 2:
+        head = parts[0]
+        raw_cards = ['<div class="card"' + p for p in parts[1:]]
+        last_card = raw_cards[-1]
+        tail_idx = last_card.find('</div>\n  </div>')
+        if tail_idx == -1:
+            tail_idx = last_card.find('</div>\n</div>')
+        if tail_idx != -1:
+            tail = last_card[tail_idx + 6:]
+            raw_cards[-1] = last_card[:tail_idx + 6]
+        else:
+            tail = ""
+        def card_num(c):
+            m = re.search(r"#(\d+)", c)
+            return int(m.group(1)) if m else 0
+        raw_cards.sort(key=card_num, reverse=True)
+        h = head + "".join(raw_cards) + tail
+
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(h)
+
+try:
+    _pakaya_sort_cards_newest_first()
+except Exception:
+    pass
