@@ -23,8 +23,8 @@ jobs:
               with open("index.html", "r", encoding="utf-8") as f:
                   h = f.read()
               h = re.sub(r"#prod_(\\d+)", r"#\\1", h, flags=re.IGNORECASE)
-              h = re.sub(r"(https://[^\\s"\\']+?\\.(?:webp|jpg|jpeg|png))(?=https://)", r"\\1 ", h, flags=re.IGNORECASE)
-              h = re.sub(r'src="(https://[^\\s"]+?\\.(?:webp|jpg|jpeg|png))\\s+https://[^"]+"', r'src="\\1"', h, flags=re.IGNORECASE)
+              h = re.sub(r'(https://[^\\s"]+\\.(?:webp|jpg|jpeg|png))(?=https://)', r'\\1 ', h, flags=re.IGNORECASE)
+              h = re.sub(r'src="(https://[^\\s"]+\\.(?:webp|jpg|jpeg|png))\\s+https://[^"]+"', r'src="\\1"', h, flags=re.IGNORECASE)
               cards = re.findall(r'(<div class="card".*?</div>\\s*</div>)', h, flags=re.DOTALL)
               if len(cards) > 1:
                   first_id_m = re.search(r"#(\\d+)", cards[0])
