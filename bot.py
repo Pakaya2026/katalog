@@ -1,3 +1,24 @@
+def _pakaya_write_timestamp(ws, row_num):
+    try:
+        from datetime import datetime, timezone, timedelta
+        wib = timezone(timedelta(hours=7))
+        now_str = datetime.now(wib).strftime("%Y-%m-%d %H:%M:%S WIB")
+        headers = [str(h).strip().lower() for h in ws.row_values(1)]
+        if "timestamp" in headers:
+            ts_col = headers.index("timestamp") + 1
+        elif "status" in headers:
+            st_col = headers.index("status") + 1
+            ts_col = st_col + 1
+            ws.update_cell(1, ts_col, "timestamp")
+        else:
+            ts_col = len(headers) + 1
+            ws.update_cell(1, ts_col, "timestamp")
+        ws.update_cell(row_num, ts_col, now_str)
+        print(f"Timestamp tercatat di baris {row_num}: {now_str}")
+    except Exception as e:
+        print("Info timestamp:", e)
+
+
 def _pakaya_niche_copy(prod_code, prod_title="", prod_link=""):
     import random, json, urllib.request, urllib.parse
     code = str(prod_code).strip().lstrip("#").zfill(3)
@@ -1388,6 +1409,7 @@ def run_bot():
     upload_to_discord(video_file, script_data, no_katalog, target_data["affiliate"])
 
     sheet.update_cell(target_row_idx, col_map["status"] + 1, "Uploaded")
+    _pakaya_write_timestamp(sheet, target_row_idx)
     all_rows[target_row_idx - 1][col_map["status"]] = "Uploaded"
     print(f"Status baris {target_row_idx} berhasil diubah menjadi 'Uploaded'!")
 
