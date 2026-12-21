@@ -1,4 +1,4 @@
-name: Paket 270 Kalimat Unik 3 Niche
+name: Tambah Kolom Timestamp Otomatis di Google Sheets
 on:
   workflow_dispatch:
 
@@ -6,178 +6,62 @@ permissions:
   contents: write
 
 jobs:
-  apply-270-pack:
+  add-timestamp-col:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Terapkan 270 Kalimat Unik
+      - name: Pasang Pencatat Timestamp WIB di Samping Kolom Status
         run: |
-          cat << 'EOF' > make_pack.py
-          import re, json
+          python3 - << 'EOF'
+          import re
 
           with open("bot.py", "r", encoding="utf-8") as f:
               bot = f.read()
 
-          if "import random" not in bot:
-              bot = "import random\n" + bot
-
-          bot = re.sub(r"def _pakaya_(?:random_comment|niche_copy)\(.*?\n(?=\ndef |\nimport |\nfrom |\n#)", "", bot, flags=re.DOTALL)
-          rain_data = {
-              "H": ["Anti Rembes Hujan Deras!","Sedia Sebelum Kehujanan!","Wajib Ada di Jok Motor!","Bahan Tebal Gak Gampang Sobek!","Solusi Pulang Kerja Pas Hujan!","Beneran Awet Dipakai Tahunan!","Gak Perlu Bolak-Balik Beli!","Kualitas Tebal Anti Angin!","Siap Hadapi Cuaca Ekstrem!","Banyak Dicari Musim Hujan!","Pilihan Cerdas Pemotor!","Tahan Air Sampai ke Dalam!","Ukuran Jumbo Super Lega!","Praktis & Cepat Dipakai!","Jangan Tunggu Basah Kuyup!","Best Seller Perlengkapan Hujan!","Harga Ramah Kualitas Sultan!","Jahitan Kuat Anti Rembes!","Andalan Perjalanan Jauh!","Stok Musim Hujan Terbatas!","Ringan Dilipat Super Tangguh!","Auto Kering Sampai Tujuan!","Favorit Ojol & Pekerja!","Cek Sebelum Stok Habis!","Perlindungan Maksimal Hujan Lebat!","Gak Bakal Kecewa Bahannya!","Terlaris Minggu Ini!","Solusi Praktis Gerimis & Badai!","Worth It Banget Harganya!","Siap Tempur Segala Cuaca!"],
-              "D": [
-                  "Perlengkapan hujan tebal dan anti rembes untuk berkendara harian. Cek ukuran di katalog bio nomor {c}.","Jangan biarkan hujan deras menghambat perjalananmu ke kantor. Link resmi di katalog bio kode #{c}.",
-                  "Bahan lentur dan kuat menahan tekanan air hujan lebat. Cek pilihan warna di katalog bio nomor {c}.","Sedia perlindungan hujan praktis di jok motor sebelum mendung turun. Detail lengkap di katalog bio nomor {c}.",
-                  "Jahitan rapi dan tahan angin kencang untuk perjalanan jauh. Cek ulasan pembeli di katalog bio kode #{c}.","Gak perlu bolak-balik beli yang tipis, pilih yang awet tahunan. Cek stoknya di katalog bio nomor {c}.",
-                  "Solusi praktis pemotor agar baju kerja tetap kering sampai tujuan. Link Shopee di katalog bio nomor {c}.","Ringan dilipat tapi super tangguh menghadapi hujan badai. Cek promo ongkir di katalog bio kode #{c}.",
-                  "Ukuran lega dan nyaman dipakai meski membawa tas ransel besar. Lihat size chart di katalog bio nomor {c}.","Sudah ribuan terjual dengan rating tinggi dari pembeli. Link toko terpercaya di katalog bio nomor {c}.",
-                  "Perlindungan maksimal dari gerimis hingga hujan lebat tanpa rembes. Cek warnanya di katalog bio kode #{c}.","Mudah dipakai dalam hitungan detik saat hujan tiba-tiba turun. Link pembelian resmi di katalog bio nomor {c}.",
-                  "Bahan berkualitas tinggi yang tidak mudah sobek dan awet dipakai. Cek harganya di katalog bio nomor {c}.","Andalan musim hujan dengan harga ramah di kantong! Amankan stokmu lewat katalog bio kode #{c}.",
-                  "Cek foto asli dan review pembeli sebelum checkout agar pas ukurannya. Link lengkap di katalog bio nomor {c}.","Desain ergonomis yang tetap leluasa dipakai bergerak saat naik motor. Intip detailnya di katalog bio nomor {c}.",
-                  "Tahan air menyeluruh hingga bagian sambungan agar dalaman tetap kering. Cek promonya di katalog bio kode #{c}.","Pilihan cerdas untuk persiapan musim hujan sekeluarga di rumah. Lihat variasi ukuran di katalog bio nomor {c}.",
-                  "Tidak kaku dan mudah dibersihkan setelah kehujanan. Cek toko resminya lewat link katalog bio nomor {c}.","Banyak direkomendasikan ojol dan pekerja karena keawetan bahannya. Cek diskon hari ini di katalog bio kode #{c}.",
-                  "Biar aktivitas harian tetap lancar meski cuaca sedang hujan deras. Link pembelian cepat di katalog bio nomor {c}.","Kualitas premium dengan ketebalan bahan yang pas dan tidak pengap. Cek spesifikasinya di katalog bio nomor {c}.",
-                  "Stok musim hujan sering cepat menipis! Segera amankan warna favoritmu di katalog bio kode #{c}.","Cocok disimpan di bagasi motor maupun tas kerja untuk darurat. Link produk ada di katalog bio nomor {c}.",
-                  "Dilengkapi perlindungan ekstra agar air tidak masuk dari celah leher. Cek detailnya di katalog bio nomor {c}.","Harga bersahabat dengan kualitas yang bikin tenang saat hujan turun. Link Shopee di katalog bio kode #{c}.",
-                  "Praktis, ringkas, dan siap menemani perjalanan pagi maupun pulang kerja. Cek ulasannya di katalog bio nomor {c}.","Jangan tunggu basah kuyup baru mencari! Link pembelian resmi sudah siap di katalog bio nomor {c}.",
-                  "Pilihan favorit banyak pembeli untuk menghadapi cuaca ekstrem. Cek ketersediaan stok di katalog bio kode #{c}.","Klik link katalog di bio profil lalu ketik angka {c} untuk langsung menuju halaman promo Shopee."
-              ],
-              "C": [
-                  "Sedia sebelum hujan deras! Link produk anti rembes ini ada di katalog bio nomor {c} ya kak 👇","Daripada basah kuyup di jalan, langsung amankan nomor {c} lewat katalog di bio profil ya!",
-                  "Yang sering naik motor pas musim hujan wajib cek ini — link belinya di katalog bio kode #{c} 👇","Bahan tebal & gak gampang sobek! Cek detail ukuran dan harganya di katalog bio nomor {c} ya ✨",
-                  "Banyak dicari pas cuaca mendung gini — tinggal klik katalog di bio lalu ketik {c} ya kak!","Biar perjalanan tetap aman & kering, langsung cek toko resminya di katalog bio nomor {c} ☔",
-                  "Stok musim hujan cepat menipis! Amankan kode #{c} lewat link katalog di bio profil ya 👇","Anti rembes sampai ke dalam! Link pembelian resminya sudah dirapikan di katalog bio nomor {c} ✅",
-                  "Gak perlu bolak-balik beli yang tipis — cek produk awet ini di katalog bio, pilih nomor {c} ya!","Mau langsung lihat pilihan warna & ukuran jumbonya? Mampir ke katalog bio nomor {c} ya kak 👇",
-                  "Solusi praktis buat simpan di bagasi motor — link Shopee-nya ada di katalog bio kode #{c} 🛵","Cek promo ongkir & diskon hujan hari ini lewat katalog di bio profil, cari nomor {c} ya! 🔥",
-                  "Sudah ribuan terjual & rating tinggi! Langsung cek ulasannya di katalog bio nomor {c} 👇","Jangan nunggu kehujanan baru nyari — link produknya sudah siap di katalog bio nomor {c} ya kak!",
-                  "Biar gampang checkout tanpa salah toko, langsung buka katalog di bio lalu pilih nomor {c} ✨","Pulang kerja sering ketemu hujan? Langsung cek perlengkapan andalan ini di katalog bio nomor {c} 👇",
-                  "Jahitan rapi & kuat menahan angin kencang — intip detail lengkapnya di katalog bio kode #{c} ⛈️","Yang tanya link produk anti air ini, langsung klik link katalog di bio lalu ketik {c} ya!",
-                  "Ukuran lengkap dari standar sampai jumbo! Cek ketersediaannya di katalog bio nomor {c} ya kak 👇","Gak bakal nyesel punya satu di jok motor — link pembelian resminya ada di katalog bio nomor {c} 🏍️",
-                  "Lagi banyak potongan harga musim hujan! Langsung amankan nomor {c} di katalog bio profil ya 🛍️","Biar baju kerja & tas tetap kering seharian, cek produk ini lewat katalog bio kode #{c} 👇",
-                  "Cek real pict & video ulasan pembelinya langsung lewat katalog di bio (pilih nomor {c}) ✅","Ringan dilipat tapi super tangguh pas hujan lebat! Linknya ada di katalog bio nomor {c} ya kak ✨",
-                  "Jangan sampai kehabisan warna favoritmu — langsung buka katalog bio dan cari nomor {c} 👇","Praktis dipakai buru-buru pas gerimis mulai turun! Cek detailnya di katalog bio nomor {c} ☔",
-                  "Harga ramah di kantong tapi kualitas juara — link Shopee-nya sudah siap di katalog bio kode #{c} 🔥","Buat yang sering berangkat pagi & pulang malam, wajib cek nomor {c} di katalog bio profil ya 👇",
-                  "Sudah dikumpulkan di katalog bio biar gampang nyarinya — tinggal ketik angka {c} ya kak!","Klik link katalog di bio profil sekarang dan pilih nomor {c} sebelum stok promonya habis 🛒"
-              ]
-          }
-          outfit_data = {
-              "H": ["Auto Bikin Look Makin Kece!","Bahan Adem Jatuhnya Cakep!","Stok Ukuran Favorit Terbatas!","Simpel Tapi Kelihatan Mahal!","Nyaman Dipakai Seharian!","Gak Gampang Kusut & Rapi!","Pilihan Warna Cantik Banget!","Cutting-an Rapi Bikin Jenjang!","Cocok Buat Harian & Acara!","Harga Ramah Kualitas Butik!","Banyak yang Repeat Order!","Model Timeless Gampang Di-Mix!","Outfit Andalan Anti Ribet!","Lagi Viral & Banyak Dicari!","Jangan Sampai Kehabisan Warna!","Bikin Penampilan Makin Pede!","Jahitan Rapi & Detail Mewah!","Best Seller Fashion Minggu Ini!","Worth It Banget Buat Koleksi!","Cek Sebelum Ukuran Ludes!","Gaya Kekinian Harga Bersahabat!","Favorit Banyak Pembeli!","Sopan, Rapi & Tetap Stylish!","Super Nyaman di Kulit!","Pilihan Cerdas Buat Hangout!","Auto Jadi Outfit Favorit!","Diskon Spesial Hari Ini!","Terlaris di Kategori Fashion!","Gak Bakal Nyesel Beli Ini!","Siap Pakai Kapan Saja!"],
-              "D": [
-                  "Outfit harian dengan bahan adem dan nyaman dipakai seharian penuh. Cek size chart di katalog bio nomor {c}.","Tampil rapi dan percaya diri tanpa perlu keluar budget besar. Detail bahan dan foto asli di katalog bio kode #{c}.",
-                  "Model elegan dengan potongan nyaman untuk kerja maupun hangout. Amankan ukuran favoritmu di katalog bio nomor {c}.","Bahan jatuh dan tidak mudah kusut sehingga tetap rapi sampai malam. Cek pilihan warnanya di katalog bio nomor {c}.",
-                  "Mudah dipadupadankan dengan berbagai gaya harianmu! Lihat ukuran lengkapnya di katalog bio kode #{c}.","Jahitan rapi kualitas butik dengan harga yang tetap ramah di kantong. Link toko resmi di katalog bio nomor {c}.",
-                  "Banyak yang repeat order warna lain karena bahannya super nyaman. Cek ulasan pembeli di katalog bio nomor {c}.","Potongan yang pas dan memberikan kesan jenjang saat dikenakan. Intip variasi warnanya di katalog bio kode #{c}.",
-                  "Cocok untuk acara santai maupun semi-formal dengan tampilan sopan. Cek detailnya di katalog bio nomor {c}.","Stok ukuran favorit sering cepat habis! Segera cek ketersediaannya lewat katalog bio nomor {c}.",
-                  "Pilihan outfit anti ribet yang bikin penampilan langsung terlihat rapi. Link Shopee ada di katalog bio kode #{c}.","Detail tekstur bahan dan panduan ukuran lengkap bisa dicek di halaman produk katalog bio nomor {c}.",
-                  "Gaya kekinian yang timeless dan awet dipakai untuk berbagai acara. Cek promo hari ini di katalog bio nomor {c}.","Ringan, tidak menerawang, dan nyaman dipakai aktivitas luar ruangan. Lihat review aslinya di katalog bio kode #{c}.",
-                  "Biar tidak salah pilih ukuran, cek tabel panduan size lengkapnya di katalog bio nomor {c}.","Sudah ribuan terjual dengan penilaian memuaskan dari pembeli! Link terpercaya ada di katalog bio nomor {c}.",
-                  "Pilihan warna lembut hingga netral yang gampang di-mix and match. Cek koleksinya di katalog bio kode #{c}.","Solusi tampil modis setiap hari dengan harga terjangkau. Amankan produk incaranmu di katalog bio nomor {c}.",
-                  "Nyaman bergerak dan tetap adem meski dipakai beraktivitas seharian. Cek voucher tokonya di katalog bio nomor {c}.","Model bestseller yang selalu cepat restock dan cepat habis! Langsung cek di katalog bio kode #{c}.",
-                  "Bikin look harianmu naik kelas tanpa usaha berlebihan. Detail lengkap dan link beli di katalog bio nomor {c}.","Kualitas bahan pilihan yang lembut dan awet dicuci berulang kali. Cek ulasan lengkapnya di katalog bio nomor {c}.",
-                  "Cocok juga dijadikan hadiah spesial untuk orang terdekatmu. Lihat opsi warna dan ukuran di katalog bio kode #{c}.","Tampilan bersih, modern, dan pas melengkapi koleksi pakaianmu. Link resmi ada di katalog bio nomor {c}.",
-                  "Cek promo gratis ongkir dan potongan harga spesial sebelum habis lewat katalog bio nomor {c}.","Desain simpel dengan sentuhan detail yang bikin penampilan menawan. Intip koleksinya di katalog bio kode #{c}.",
-                  "Banyak direkomendasikan karena cutting-annya pas di badan. Cek foto real pict pembeli di katalog bio nomor {c}.","Praktis dipakai kapan saja untuk tampil kece dalam hitungan menit. Link pembelian ada di katalog bio nomor {c}.",
-                  "Jangan sampai kehabisan warna favoritmu! Segera cek stok terbaru lewat katalog bio kode #{c}.","Buka link katalog di bio profil lalu ketik nomor {c} untuk melihat detail ukuran dan harga promo."
-              ],
-              "C": [
-                  "Yang tanya link outfit kece ini, tinggal buka katalog di bio profil lalu cari nomor {c} ya kak 👗👇","Bahan adem & jatuhnya cakep banget! Cek pilihan warna dan ukurannya di katalog bio nomor {c} ✨",
-                  "Stok ukuran favorit sering cepat habis — langsung amankan kode #{c} lewat katalog di bio ya 🛍️","Buat yang mau tampil rapi & stylish tanpa ribet, link belinya ada di katalog bio nomor {c} 👇",
-                  "Banyak yang nanyain belinya di mana — sudah kita kumpulkan di katalog bio, pilih nomor {c} ya!","Cek detail size chart & foto real pict pembelinya lewat katalog di bio profil (nomor {c}) ✅",
-                  "Cocok banget buat harian maupun acara spesial! Langsung cek harganya di katalog bio nomor {c} 👇","Jangan sampai kehabisan warna incaranmu — klik katalog di bio lalu ketik angka {c} ya kak!",
-                  "Jahitan rapi & harga ramah di kantong! Link Shopee resminya ada di katalog bio kode #{c} 🔥","Yang mau kembaran atau cari kado, langsung cek ketersediaan stoknya di katalog bio nomor {c} 👇",
-                  "Modelnya timeless & gampang dipadupadankan — amankan nomor {c} lewat link katalog di bio ya!","Penasaran sama review bahan aslinya? Langsung cek lewat katalog di bio, pilih nomor {c} ya kak 😊",
-                  "Lagi ada potongan harga spesial! Buruan cek katalog di bio profil dan cari kode #{c} ✨","Biar gak salah pilih toko, link produk originalnya sudah dirapikan di katalog bio nomor {c} 👇",
-                  "Auto bikin penampilan makin percaya diri! Link checkout-nya ada di katalog bio nomor {c} ya kak 🛒","Nyaman dipakai seharian & gak gampang kusut — cek detail lengkapnya di katalog bio nomor {c} 👇",
-                  "Pilihan warnanya cantik-cantik banget! Langsung intip katalog di bio dan cari kode #{c} ya ✨","Buat yang suka gaya simpel tapi tetap elegan, link produknya ada di katalog bio nomor {c} 👚",
-                  "Cek promo gratis ongkir & voucher tokonya langsung lewat katalog bio (pilih nomor {c}) 🔥","Banyak banget yang repeat order warna lain! Cek ulasannya di katalog bio nomor {c} ya kak 👇",
-                  "Biar gampang checkout tanpa ribet cari-cari, tinggal buka katalog di bio lalu ketik {c} ya!","Cutting-an rapi & bikin look makin jenjang — langsung amankan nomor {c} di katalog bio profil 👇",
-                  "Sudah ribuan terjual dengan rating bintang 5! Cek tokonya lewat katalog bio kode #{c} ✅","Yang mau tampil kece pas hangout atau kerja, wajib cek nomor {c} di katalog bio ya kak ✨",
-                  "Stok restock-an terbatas! Jangan sampai ketinggalan, pilih nomor {c} di katalog bio sekarang 👇","Detail tekstur bahannya bisa langsung dilihat di halaman produk lewat katalog bio nomor {c} 🛍️",
-                  "Mix and match jadi makin gampang dengan item ini — link belinya di katalog bio nomor {c} ya!","Harga bersahabat dengan kualitas butik — langsung cek promonya di katalog bio kode #{c} 🔥",
-                  "Tanya link belinya? Klik profil channel, buka link katalog di bio, lalu pilih nomor {c} ya kak 👇","Langsung amankan ukuranmu sebelum kehabisan lewat link katalog di bio (nomor {c}) 🛒"
-              ]
-          }
-
-          skin_data = {
-              "H": ["Bikin Kulit Makin Sehat Terawat!","Cepat Meresap & Gak Lengket!","Andalan Skincare Harian!","Sudah BPOM & Ribuan Review!","Wajah Lembap & Cerah Alami!","Formula Lembut Nyaman di Kulit!","Banyak yang Cocok & Repeat Order!","Skincare Viral Kualitas Juara!","Solusi Praktis Perawatan Wajah!","Ringan Dipakai Pagi & Malam!","Harga Ramah Hasil Maksimal!","Stok Promo Sering Cepat Ludes!","Pilihan Cerdas Pemula Skincare!","Bikin Wajah Fresh Seharian!","Best Seller Perawatan Kulit!","Tekstur Ringan Super Nyaman!","Gak Perlu Ribet Banyak Step!","Favorit Pecinta Skincare!","Cek Promo Official Store-nya!","Auto Jadi Andalan Tiap Hari!","Worth It Banget Buat Nyetok!","Kulit Terasa Halus & Kenyal!","Terlaris Minggu Ini!","Jangan Sampai Kehabisan Promo!","Aman & Nyaman untuk Harian!","Rekomendasi Perawatan Terbaik!","Hasil Terasa Pemakaian Rutin!","Diskon Bundling Spesial!","Gak Bakal Kecewa Kualitasnya!","Siap Bikin Kulit Makin Glowing!"],
-              "D": [
-                  "Produk perawatan kulit pilihan tekstur ringan dan nyaman dipakai rutin. Cek official store di katalog bio nomor {c}.","Bantu jaga kelembapan dan kesehatan kulit wajah setiap hari tanpa lengket. Link toko resmi di katalog bio kode #{c}.",
-                  "Solusi skincare praktis dengan harga ramah dan ribuan ulasan positif. Cek diskon hari ini di katalog bio nomor {c}.","Formula lembut yang nyaman digunakan untuk rutinitas pagi dan malam. Intip cara pakainya di katalog bio nomor {c}.",
-                  "Cepat meresap ke kulit dan memberikan rasa segar sepanjang hari. Cek review pembeli di katalog bio kode #{c}.","Sudah terdaftar resmi dan aman untuk pemakaian jangka panjang. Pastikan beli produk ori di katalog bio nomor {c}.",
-                  "Banyak yang cocok dan repeat order karena hasilnya lembut di kulit. Cek promo bundling di katalog bio nomor {c}.","Bantu merawat skin barrier agar wajah tampak sehat dan terawat. Link official store di katalog bio kode #{c}.",
-                  "Cocok untuk pemula maupun yang sudah rutin skincare-an setiap hari. Lihat manfaat lengkapnya di katalog bio nomor {c}.","Stok harga promo sering cepat habis! Segera amankan produk andalan ini lewat katalog bio nomor {c}.",
-                  "Tekstur ringan yang tidak menyumbat pori dan nyaman ditimpa produk lain. Cek ulasannya di katalog bio kode #{c}.","Perawatan simpel tanpa perlu banyak langkah ribet untuk hasil maksimal. Link pembelian resmi di katalog bio nomor {c}.",
-                  "Cek tanggal kedaluwarsa aman dan jaminan keaslian langsung di toko resmi katalog bio nomor {c}.","Membantu menjaga hidrasi kulit agar tetap kenyal dan tampak cerah alami. Intip promonya di katalog bio kode #{c}.",
-                  "Ukuran praktis dan awet dipakai berminggu-minggu untuk perawatan harian. Cek harga terbaiknya di katalog bio nomor {c}.","Pilihan tepat untuk menenangkan dan menutrisi kulit setelah beraktivitas. Link Shopee di katalog bio nomor {c}.",
-                  "Banyak direkomendasikan beauty enthusiast karena kualitasnya konsisten. Cek review-nya di katalog bio kode #{c}.","Biar tidak salah pilih varian yang sesuai jenis kulitmu, baca deskripsinya di katalog bio nomor {c}.",
-                  "Harga bersahabat dengan kualitas perawatan yang memuaskan! Amankan stok bulanan di katalog bio nomor {c}.","Nyaman dipakai sebelum beraktivitas di luar ruangan maupun sebelum tidur. Link resmi di katalog bio kode #{c}.",
-                  "Sudah ribuan ulasan bintang lima dari pengguna yang puas! Cek ketersediaannya di katalog bio nomor {c}.","Solusi praktis agar wajah selalu tampak fresh dan terawat setiap hari. Cek diskon spesial di katalog bio nomor {c}.",
-                  "Formula seimbang yang membantu merawat tekstur kulit agar terasa halus. Intip detailnya di katalog bio kode #{c}.","Jangan tergiur harga miring tanpa jaminan ori — klik official store-nya di katalog bio nomor {c}.",
-                  "Lagi ada voucher dan promo gratis ongkir menarik hari ini! Cek langsung lewat katalog bio nomor {c}.","Ringan di kulit dan mudah diaplikasikan setiap hari tanpa rasa berat. Lihat ulasan pembelinya di katalog bio kode #{c}.",
-                  "Andalan perawatan kulit harian yang praktis dibawa bepergian. Link pembelian terpercaya di katalog bio nomor {c}.","Bantu merawat kulit tetap lembap dan sehat dalam berbagai kondisi cuaca. Cek detailnya di katalog bio nomor {c}.",
-                  "Segera amankan promo skincare favoritmu sebelum harga normal kembali lewat katalog bio kode #{c}.","Buka katalog di bio profil lalu ketik angka {c} untuk langsung menuju official store Shopee."
-              ],
-              "C": [
-                  "Yang cari link skincare originalnya, langsung buka katalog di bio profil lalu cari nomor {c} ya kak ✨👇","Pastikan beli di toko resmi biar aman di kulit! Linknya sudah siap di katalog bio nomor {c} ✅",
-                  "Cocok buat rutinitas perawatan harian — cek detail kandungan & harganya di katalog bio nomor {c} 🧴","Banyak yang cocok & repeat order! Langsung intip review pembelinya di katalog bio kode #{c} 👇",
-                  "Stok promo sering cepat ludes — amankan nomor {c} lewat link katalog di bio profil ya kak 🛍️","Biar kulit makin sehat & terawat, cek produk andalan ini di katalog bio, pilih nomor {c} ya!",
-                  "Tanya link belinya? Tinggal klik katalog di bio profil lalu ketik angka {c} di kolom pencarian 👇","Harga promo & gratis ongkirnya bisa langsung dicek lewat katalog di bio (kode produk #{c}) 🔥",
-                  "Gak perlu bingung cari toko terpercaya — link official-nya sudah dirapikan di katalog bio nomor {c} ✨","Buat yang lagi cari solusi perawatan praktis, langsung cek detailnya di katalog bio nomor {c} ya kak!",
-                  "Sudah BPOM & ribuan ulasan positif! Cek ketersediaannya di katalog bio, pilih nomor {c} 👇","Jangan sampai kehabisan diskon bundling-nya — mampir ke katalog di bio lalu cari nomor {c} ya!",
-                  "Ringan & nyaman dipakai tiap hari! Link pembeliannya ada di katalog bio profil nomor {c} 😊","Yang mau nyetok skincare bulanan, langsung amankan kode #{c} lewat link katalog di bio ya 🛒",
-                  "Info lengkap & cara pakainya bisa langsung dicek di halaman produk lewat katalog bio nomor {c} 👇","Teksturnya cepat meresap & gak lengket di kulit — cek ulasannya di katalog bio nomor {c} ya kak ✨",
-                  "Biar wajah makin cerah & lembap terawat, langsung intip produk ini di katalog bio kode #{c} 👇","Cek tanggal kedaluwarsa aman dan jaminan ori langsung di official store lewat katalog bio nomor {c} ✅",
-                  "Banyak direkomendasikan buat pemula maupun rutin skincare-an! Pilih nomor {c} di katalog bio ya 🧴","Lagi ada flash sale & ekstra voucher! Buruan cek katalog di bio profil dan cari nomor {c} 🔥",
-                  "Gak perlu takut dapat barang palsu, link toko resminya sudah disematkan di katalog bio nomor {c} 👇","Solusi simpel buat perawatan pagi & malam — link checkout-nya ada di katalog bio kode #{c} ya kak!",
-                  "Penasaran sama hasil pemakaiannya? Langsung baca ribuan review real di katalog bio nomor {c} 👇","Ukuran praktis & awet dipakai berminggu-minggu — cek harganya di katalog bio nomor {c} ya ✨",
-                  "Yang lagi cari skincare ramah di kantong tapi berkualitas, wajib cek nomor {c} di katalog bio 🛍️","Langsung klik link katalog di bio profil lalu ketik angka {c} buat lihat promo hari ini ya kak 👇",
-                  "Formula lembut & nyaman untuk pemakaian harian — amankan stoknya di katalog bio kode #{c} ✅","Biar gak salah beli varian, cek deskripsi lengkapnya langsung lewat katalog bio nomor {c} ya!",
-                  "Sudah banyak yang buktiin hasilnya! Link pembelian resmi ada di katalog bio profil nomor {c} 👇","Amankan promonya sekarang sebelum harga kembali normal lewat katalog bio (pilih nomor {c}) 🛒"
-              ]
-          }
-
-          with open("copy_pack.json", "w", encoding="utf-8") as jf:
-              json.dump({"rain": rain_data, "outfit": outfit_data, "skin": skin_data}, jf, ensure_ascii=False)
-
-          fn = '''def _pakaya_niche_copy(prod_code, prod_title="", prod_link=""):
-              import random, json, urllib.request, urllib.parse
-              code = str(prod_code).strip().lstrip("#").zfill(3)
-              t = str(prod_title).strip().lower()
-              if len(t) < 4 and str(prod_link).startswith("http"):
-                  try:
-                      req = urllib.request.Request(str(prod_link).strip(), headers={"User-Agent": "Mozilla/5.0"})
-                      with urllib.request.urlopen(req, timeout=8) as r:
-                          t = urllib.parse.unquote(r.geturl()).lower()
-                  except Exception:
-                      t = str(prod_link).lower()
-              niche = "skin" if any(k in t for k in ("skincare","serum","sunscreen","moisturizer","sabun","toner","cream","krim","lotion","facial","masker","parfum","lip","cleanser")) else ("outfit" if any(k in t for k in ("baju","gamis","koko","kemeja","tunik","hijab","celana","jaket","hoodie","kaos","tas","sepatu","sandal","outfit","dress","rok")) else "rain")
-              with open("copy_pack.json", "r", encoding="utf-8") as jf:
-                  d = json.load(jf)[niche]
-              i = random.randrange(len(d["H"]))
-              nl = chr(10)
-              return d["H"][i], d["D"][i].format(c=code) + f"{nl}{nl}Kode Produk: #{code}{nl}#shorts #racunshopee #rekomendasi", d["C"][i].format(c=code)
+          ts_helper = '''def _pakaya_write_timestamp(ws, row_num):
+              try:
+                  from datetime import datetime, timezone, timedelta
+                  wib = timezone(timedelta(hours=7))
+                  now_str = datetime.now(wib).strftime("%Y-%m-%d %H:%M:%S WIB")
+                  headers = [str(h).strip().lower() for h in ws.row_values(1)]
+                  if "timestamp" in headers:
+                      ts_col = headers.index("timestamp") + 1
+                  elif "status" in headers:
+                      st_col = headers.index("status") + 1
+                      ts_col = st_col + 1
+                      ws.update_cell(1, ts_col, "timestamp")
+                  else:
+                      ts_col = len(headers) + 1
+                      ws.update_cell(1, ts_col, "timestamp")
+                  ws.update_cell(row_num, ts_col, now_str)
+                  print(f"Timestamp tercatat di baris {row_num}: {now_str}")
+              except Exception as e:
+                  print("Info timestamp:", e)
           '''
 
-          bot = fn + "\n\n" + bot
-          c = "_pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')"
-          bot = re.sub(r"\{random\.choice\(\[[^\]]+\]\)\}", "{" + c + "[0]}", bot)
-          bot = re.sub(r'("description"\s*:\s*)([^,\n\}]+)', r'\1' + c + '[1]', bot)
-          bot = re.sub(r'("textOriginal"\s*:\s*)([^,\n\}]+)', r'\1' + c + '[2]', bot)
+          if "def _pakaya_write_timestamp(" not in bot:
+              bot = ts_helper + "\n\n" + bot
+
+          bot = re.sub(
+              r'^([ \t]*)(\w+)\.update_cell\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*["\']Uploaded["\']\s*\)',
+              r'\1\2.update_cell(\3, \4, "Uploaded")\n\1_pakaya_write_timestamp(\2, \3)',
+              bot,
+              flags=re.MULTILINE
+          )
 
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(bot)
-          print("Sukses menerapkan 270 variasi lengkap ke copy_pack.json dan bot.py!")
+          print("Sukses menambahkan pencatat kolom timestamp otomatis!")
           EOF
-          python3 make_pack.py
-          rm -f make_pack.py
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
-          git add bot.py copy_pack.json
-          git diff --staged --quiet || git commit -m "Pasang 270 variasi lengkap judul deskripsi dan komentar 3 niche"
+          git add bot.py
+          git diff --staged --quiet || git commit -m "Catat kolom timestamp WIB otomatis di samping status Google Sheets"
           git pull --rebase origin main
           git push
