@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Ganti Teks Wajib Punya! di Dalam f-string bot.py
+      - name: Ganti Teks Wajib Punya! dengan Kutip Tunggal Aman
         run: |
           cat << 'EOF' > fix_title.py
           with open("bot.py", "r", encoding="utf-8") as f:
@@ -22,23 +22,22 @@ jobs:
           if "import random" not in bot:
               bot = "import random\n" + bot
 
-          hooks_list = (
-              '["Lagi Viral!", "Anti Nyesel!", "Banyak Dicari!", '
-              '"Solusi Praktis!", "Beneran Awet!", "Kualitas Juara!", "Stok Terbatas!", '
-              '"Rekomendasi Terbaik!", "Cek Sebelum Habis!", "Terlaris Minggu Ini!", '
-              '"Pilihan Cerdas!", "Jangan Sampai Kehabisan!", "Worth It Banget!", '
-              '"Auto Langganan!", "Favorit Banyak Orang!", "Harga Ramah Kantong!", '
-              '"Super Nyaman!", "Gak Bakal Kecewa!", "Andalan Harian!", '
-              '"Paling Banyak Direview!", "Bikin Makin Praktis!", "Diskon Spesial!", '
-              '"Best Seller!", "Cuma Segini Harganya?", "Siap Pakai Kapan Saja!"]'
+          hooks_single = (
+              "['Lagi Viral!', 'Anti Nyesel!', 'Banyak Dicari!', "
+              "'Solusi Praktis!', 'Beneran Awet!', 'Kualitas Juara!', 'Stok Terbatas!', "
+              "'Rekomendasi Terbaik!', 'Cek Sebelum Habis!', 'Terlaris Minggu Ini!', "
+              "'Pilihan Cerdas!', 'Jangan Sampai Kehabisan!', 'Worth It Banget!', "
+              "'Auto Langganan!', 'Favorit Banyak Orang!', 'Harga Ramah Kantong!', "
+              "'Super Nyaman!', 'Gak Bakal Kecewa!', 'Andalan Harian!', "
+              "'Paling Banyak Direview!', 'Bikin Makin Praktis!', 'Diskon Spesial!', "
+              "'Best Seller!', 'Cuma Segini Harganya?', 'Siap Pakai Kapan Saja!']"
           )
 
-          # Ganti teks Wajib Punya! baik di dalam f-string maupun string biasa
-          bot = bot.replace("Wajib Punya!", "{random.choice(" + hooks_list + ")}")
+          bot = bot.replace("Wajib Punya!", "{random.choice(" + hooks_single + ")}")
 
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(bot)
-          print("Sukses mengganti semua teks Wajib Punya! menjadi 25 variasi acak!")
+          print("Sukses mengganti semua teks Wajib Punya! dengan kutip tunggal aman!")
           EOF
           python3 fix_title.py
           rm -f fix_title.py
@@ -51,3 +50,4 @@ jobs:
           git diff --staged --quiet || git commit -m "Acak 25 variasi awalan judul video di f-string bot.py"
           git pull --rebase origin main
           git push
+
