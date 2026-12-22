@@ -1,4 +1,4 @@
-name: Satukan Penulis Katalog dari Google Sheets Uploaded
+name: Revisi bot.py dan Rebuild Katalog Sekaligus
 on:
   workflow_dispatch:
 
@@ -6,67 +6,52 @@ permissions:
   contents: write
 
 jobs:
-  unify-catalog-writer:
+  patch-and-rebuild:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Bersihkan Penimpa Lama dan Kunci 1 Sumber Katalog
+      - name: Install Dependensi Google Sheets
+        run: pip install -q gspread google-auth
+      - name: Tambal bot.py dan Bangun Ulang index.html
+        env:
+          GOOGLE_SHEET_URL: ${{ secrets.GOOGLE_SHEET_URL }}
+          GSHEET_CREDENTIALS_JSON: ${{ secrets.GSHEET_CREDENTIALS_JSON }}
         run: |
           python3 - << 'EOF'
-          import re
+          import ast, html, json, os, re
+          from urllib.parse import urlparse
+          import gspread
+          from google.oauth2.service_account import Credentials
 
           with open("bot.py", "r", encoding="utf-8") as f:
               bot = f.read()
 
-          marker = "# === PEMBERSIH OTOMATIS KATALOG ANTI-DOBEL (PAKAYA) ==="
-          if marker in bot:
-              bot = bot.split(marker)[0].rstrip() + "\n"
-              print("Blok penimpa lama (baris 1457-akhir) dihapus.")
-
-          bot = re.sub(
-              r"^[ \t]*build_clean_catalog_from_records\([^\n]*\)\s*$",
-              "    pass",
-              bot,
-              flags=re.MULTILINE,
-          )
-
           new_fn = '''def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
-              import html as _html, re as _re
-              if not all_sheet_rows:
+              import html as _html
+              if not all_sheet_rows or len(all_sheet_rows) < 2:
                   return
 
-              def _get_cell(row, key, default=""):
+              def _cell(row, key):
                   idx = col_map.get(key)
-                  if idx is None:
-                      return default
-                  pos = idx - 1 if idx >= 1 else idx
-                  if 0 <= pos < len(row):
-                      return str(row[pos]).strip()
-                  return default
+                  if idx is None or idx < 0 or idx >= len(row):
+                      return ""
+                  return str(row[idx]).strip()
 
               by_num = {}
               for idx, row in enumerate(all_sheet_rows[1:], start=2):
-                  status = _get_cell(row, "status").lower()
-                  if status != "uploaded":
+                  if _cell(row, "status").lower() != "uploaded":
                       continue
-                  raw_id = _get_cell(row, "id")
-                  no_kat = str(extract_catalog_number(raw_id, idx - 1)).strip().lstrip("#").zfill(3)
-                  nama = _get_cell(row, "nama") or f"Produk Pilihan #{no_kat}"
-                  link = _get_cell(row, "affiliate") or _get_cell(row, "link") or "#"
-                  harga = _get_cell(row, "harga") or "Cek harga promo di Shopee"
-                  raw_img = _get_cell(row, "gambar") or _get_cell(row, "image") or _get_cell(row, "images")
-                  imgs = [u.strip() for u in _re.split(r"[\\s,|;]+", raw_img) if u.strip().startswith("http")]
+                  no_kat = extract_catalog_number(_cell(row, "id"), idx - 1)
+                  nama = clean_truncated_product_title(_cell(row, "nama_produk")) or f"Produk Pilihan #{no_kat}"
+                  link = pick_best_affiliate_link(_cell(row, "link_affiliate")) or pick_first_valid_url(_cell(row, "link_toko")) or "#"
+                  harga = _cell(row, "harga_promo") or "Cek harga promo di Shopee"
+                  imgs = pick_all_valid_urls(_cell(row, "image_url"), max_items=1)
                   img_url = imgs[0] if imgs else ""
-                  by_num[int(no_kat)] = {
-                      "no": no_kat,
-                      "nama": nama,
-                      "link": link,
-                      "harga": harga,
-                      "img": img_url,
-                  }
+                  num_key = int(no_kat) if str(no_kat).isdigit() else idx
+                  by_num[num_key] = {"no": str(no_kat).zfill(3), "nama": nama, "link": link, "harga": harga, "img": img_url}
 
               items = [by_num[k] for k in sorted(by_num.keys(), reverse=True)]
               cards = []
@@ -88,9 +73,8 @@ jobs:
               html_doc = (
                   '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
                   '<meta name="viewport" content="width=device-width,initial-scale=1">'
-                  '<title>Katalog Produk Pilihan</title>'
-                  '<style>'
-                  '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;padding:20px}'
+                  '<title>Katalog Produk Pilihan</title><style>'
+                  '*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:20px}'
                   'header{max-width:1040px;margin:0 auto 20px;text-align:center}'
                   'h1{margin:0 0 6px;font-size:24px}header p{margin:0 0 14px;color:#94a3b8;font-size:14px}'
                   '#q{width:100%;max-width:460px;padding:11px 14px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:14px}'
@@ -103,35 +87,124 @@ jobs:
                   'h2{margin:0 0 8px;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
                   '.price{margin:0 0 12px;color:#38bdf8;font-size:13px;font-weight:600}'
                   '.btn{margin-top:auto;display:block;text-align:center;background:#ea580c;color:#fff;text-decoration:none;font-weight:700;padding:10px;border-radius:10px;font-size:14px}'
-                  '</style></head><body>'
-                  '<header><h1>Katalog Produk Pilihan</h1>'
+                  '</style></head><body><header><h1>Katalog Produk Pilihan</h1>'
                   '<p>Ketik nomor (#) atau nama barang dari video untuk langsung ke Shopee</p>'
-                  '<input id="q" type="search" placeholder="Cari #028 atau nama produk..."></header>'
+                  '<input id="q" type="search" placeholder="Cari #030 atau nama produk..."></header>'
                   f'<main class="grid">{"".join(cards)}</main>'
                   '<script>const q=document.getElementById("q");q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll(".card").forEach(c=>{c.style.display=!v||c.dataset.search.includes(v)?"":"none";});});</script>'
                   '</body></html>'
               )
               with open(output_path, "w", encoding="utf-8") as f:
                   f.write(html_doc)
-              print(f"Halaman katalog web \'{output_path}\' berhasil diperbarui ({len(items)} produk Uploaded unik).")
+              print(f"Katalog diperbarui: {len(items)} produk Uploaded unik.")
           '''
+          bot, n_cat = re.subn(
+              r"def generate_github_pages_catalog\(.*?(?=\n\ndef generate_ai_script\()",
+              lambda _: new_fn,
+              bot,
+              count=1,
+              flags=re.DOTALL,
+          )
+          if n_cat != 1:
+              raise SystemExit("Fungsi generate_github_pages_catalog tidak ditemukan.")
 
-          pattern = r"def generate_github_pages_catalog\(.*?(?=\ndef generate_ai_script\()"
-          bot, count = re.subn(pattern, lambda _: new_fn + "\n\n", bot, count=1, flags=re.DOTALL)
-          if count != 1:
-              raise SystemExit("Fungsi generate_github_pages_catalog tidak cocok untuk diganti.")
+          old_loop_pat = r"    for idx, row in enumerate\(all_rows\[1:\], start=2\):.*?(?=\n    if not target_row_idx:)"
+          new_loop = (
+              "    valid_records = []\n"
+              "    valid_row_map = {}\n"
+              "    for idx, row in enumerate(all_rows[1:], start=2):\n"
+              "        def get_c(key):\n"
+              "            c_i = col_map[key]\n"
+              "            return row[c_i].strip() if c_i < len(row) else \"\"\n"
+              "        if get_c(\"status\").lower() == \"ready\":\n"
+              "            aff = pick_best_affiliate_link(get_c(\"link_affiliate\"))\n"
+              "            if not aff:\n"
+              "                print(f\"[SKIP BARIS {idx}] Status Ready tapi link_affiliate belum diisi link pendek Shopee.\")\n"
+              "                continue\n"
+              "            rec_obj = {\n"
+              "                \"id\": get_c(\"id\"),\n"
+              "                \"nama_produk\": get_c(\"nama_produk\"),\n"
+              "                \"nama\": get_c(\"nama_produk\"),\n"
+              "                \"keunggulan\": get_c(\"keunggulan\"),\n"
+              "                \"harga_promo\": get_c(\"harga_promo\"),\n"
+              "                \"link_toko\": get_c(\"link_toko\"),\n"
+              "                \"link_affiliate\": aff,\n"
+              "                \"image_url\": get_c(\"image_url\"),\n"
+              "                \"status\": \"Ready\",\n"
+              "            }\n"
+              "            valid_records.append(rec_obj)\n"
+              "            valid_row_map[id(rec_obj)] = idx\n"
+              "    _, chosen_rec = pick_ready_row_by_wib_schedule(valid_records)\n"
+              "    if chosen_rec is not None:\n"
+              "        target_row_idx = valid_row_map[id(chosen_rec)]\n"
+              "        target_data = {\n"
+              "            \"id\": chosen_rec[\"id\"],\n"
+              "            \"nama\": clean_truncated_product_title(chosen_rec[\"nama_produk\"]),\n"
+              "            \"keunggulan\": clean_text(chosen_rec[\"keunggulan\"]),\n"
+              "            \"harga\": chosen_rec[\"harga_promo\"],\n"
+              "            \"link_toko\": pick_first_valid_url(chosen_rec[\"link_toko\"]),\n"
+              "            \"affiliate\": chosen_rec[\"link_affiliate\"],\n"
+              "            \"image_urls\": pick_all_valid_urls(chosen_rec[\"image_url\"], max_items=6),\n"
+              "        }\n"
+          )
+          if "pick_ready_row_by_wib_schedule(valid_records)" not in bot:
+              bot, n_loop = re.subn(old_loop_pat, lambda _: new_loop, bot, count=1, flags=re.DOTALL)
+              if n_loop != 1:
+                  raise SystemExit("Blok loop pemilihan baris Ready di run_bot tidak ditemukan.")
+
+          broken = "_pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')"
+          idx_0 = "[" + "0" + "]"
+          idx_1 = "[" + "1" + "]"
+          idx_2 = "[" + "2" + "]"
+          bot = bot.replace(broken + idx_0, "_pakaya_niche_copy(no_katalog, nama_produk, '')" + idx_0)
+          bot = bot.replace(broken + idx_1, "_pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)" + idx_1)
+          bot = bot.replace(
+              '"textOriginal": ' + broken + idx_2,
+              '"textOriginal": _pakaya_niche_copy(num_match.group(1) if num_match else "001", vid_item["snippet"].get("title", ""), "")' + idx_2,
+              1,
+          )
+          bot = bot.replace(broken + idx_2, "_pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)" + idx_2)
 
           with open("bot.py", "w", encoding="utf-8") as f:
               f.write(bot)
-          print("Sukses menyatukan penulis katalog ke 1 fungsi tunggal.")
+
+          needed = {
+              "clean_text",
+              "extract_catalog_number",
+              "clean_truncated_product_title",
+              "pick_best_affiliate_link",
+              "pick_all_valid_urls",
+              "pick_first_valid_url",
+              "get_column_map",
+              "generate_github_pages_catalog",
+          }
+          tree = ast.parse(bot)
+          ns = {"re": re, "html": html, "urlparse": urlparse}
+          for node in tree.body:
+              if isinstance(node, ast.FunctionDef) and node.name in needed:
+                  exec(compile(ast.Module([node], type_ignores=[]), "bot.py", "exec"), ns)
+
+          sheet_url = os.environ["GOOGLE_SHEET_URL"].strip()
+          creds_dict = json.loads(os.environ["GSHEET_CREDENTIALS_JSON"].strip())
+          base = "https://www." + "googleapis" + ".com/auth/"
+          scopes = [
+              base + "spreadsheets",
+              base + "drive",
+          ]
+          gc = gspread.authorize(Credentials.from_service_account_info(creds_dict, scopes=scopes))
+          all_rows = gc.open_by_url(sheet_url).sheet1.get_all_values()
+          if len(all_rows) < 2:
+              raise SystemExit("Google Sheets kosong.")
+          col_map = ns["get_column_map"](all_rows[0])
+          ns["generate_github_pages_catalog"](all_rows, col_map, "index.html")
           EOF
           python3 -m py_compile bot.py
           rm -rf __pycache__
-      - name: Simpan Perubahan ke Repo
+      - name: Simpan bot.py dan index.html ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
-          git add bot.py
-          git diff --staged --quiet || git commit -m "Hapus penimpa katalog lama dan kunci 1 sumber Uploaded Google Sheets"
+          git add bot.py index.html
+          git diff --staged --quiet || git commit -m "Revisi bot.py dan rebuild index.html dari Google Sheets Uploaded"
           git pull --rebase --autostash origin main
           git push
