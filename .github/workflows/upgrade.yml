@@ -1,4 +1,4 @@
-name: Sinkronkan Kata Kunci Lengkap ke Jadwal Selang Seling
+name: Bersihkan Katalog Kembar dan Kunci Nomor Unik
 on:
   workflow_dispatch:
 
@@ -6,42 +6,118 @@ permissions:
   contents: write
 
 jobs:
-  sync-keywords-both:
+  clean-and-lock-catalog:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Update rain_kw outfit_kw skin_kw di bot.py
+      - name: Hapus 2 Kartu Sisa dan Tambal bot.py
         run: |
           python3 - << 'EOF'
-          import re
+          import os, re, json
+
+          target_titles = (
+              "rubika jas hujan ponco dan stelan ponco celana",
+              "aimon jas hujan pria wanita tebal warna pastel",
+          )
+
+          def is_stale(text):
+              low = text.lower()
+              return any(t in low for t in target_titles)
+
+          changed = []
+
+          for fname in sorted(os.listdir(".")):
+              if not fname.endswith(".json") or fname == "copy_pack.json":
+                  continue
+              try:
+                  with open(fname, "r", encoding="utf-8") as f:
+                      data = json.load(f)
+              except Exception:
+                  continue
+              if isinstance(data, list):
+                  new_data = [item for item in data if not is_stale(json.dumps(item, ensure_ascii=False))]
+                  if len(new_data) != len(data):
+                      with open(fname, "w", encoding="utf-8") as f:
+                          json.dump(new_data, f, ensure_ascii=False, indent=2)
+                      changed.append(fname)
+                      print(f"{fname}: dihapus {len(data) - len(new_data)} entri sisa")
+              elif isinstance(data, dict):
+                  mod = False
+                  for k, v in list(data.items()):
+                      if isinstance(v, list):
+                          nv = [item for item in v if not is_stale(json.dumps(item, ensure_ascii=False))]
+                          if len(nv) != len(v):
+                              data[k] = nv
+                              mod = True
+                              print(f"{fname}[{k}]: dihapus {len(v) - len(nv)} entri sisa")
+                  if mod:
+                      with open(fname, "w", encoding="utf-8") as f:
+                          json.dump(data, f, ensure_ascii=False, indent=2)
+                      changed.append(fname)
+
+          if os.path.exists("index.html"):
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+              orig_html = html
+              for tag in ("article", "div", "li", "section"):
+                  pat = re.compile(rf"<{tag}\b[^>]*>(?:(?!</?{tag}\b).)*?</{tag}>\s*", re.DOTALL | re.IGNORECASE)
+                  html = pat.sub(lambda m: "" if (is_stale(m.group(0)) and ("#027" in m.group(0) or "#028" in m.group(0))) else m.group(0), html)
+              if html != orig_html:
+                  with open("index.html", "w", encoding="utf-8") as f:
+                      f.write(html)
+                  changed.append("index.html")
+                  print("index.html: blok kartu sisa #027/#028 dihapus")
+
+          helper = '''def _pakaya_dedup_catalog(items):
+              seen = {}
+              order = []
+              for it in items:
+                  if not isinstance(it, dict):
+                      k = f"raw_{len(order)}"
+                      order.append(k)
+                      seen[k] = it
+                      continue
+                  raw_id = str(it.get("id") or it.get("kode") or it.get("code") or "").strip().lower().replace("prod_", "").lstrip("#")
+                  key = raw_id.zfill(3) if raw_id.isdigit() else str(it.get("nama_produk") or it.get("title") or id(it)).strip().lower()
+                  if key not in seen:
+                      order.append(key)
+                  seen[key] = it
+              out = [seen[k] for k in order]
+              def _sort_num(x):
+                  if not isinstance(x, dict):
+                      return -1
+                  s = str(x.get("id") or x.get("kode") or x.get("code") or "").strip().lower().replace("prod_", "").lstrip("#")
+                  return int(s) if s.isdigit() else -1
+              out.sort(key=_sort_num, reverse=True)
+              return out
+          '''
 
           with open("bot.py", "r", encoding="utf-8") as f:
               bot = f.read()
 
-          rain_tuple = '("jas hujan","mantel","ponco","payung","raincoat","sepatu anti air","cover sepatu","mantol","kelelawar","sarung tangan","sarung jok","sarung hp","sarung galon","stelan hujan","setelan hujan","jas hujan gamis","jas hujan syari","jas hujan rok","jas hujan anak","ponco lengan","ponco celana","jas hujan transparan","disposable raincoat","pvc 0.25","pvc 0,25","anti rembes","waterproof","jas sepatu","cover tas","rain cover","payung lipat","payung transparan","payung golf")'
-          outfit_tuple = '("baju","gamis","koko","kemeja","tunik","hijab","jilbab","pashmina","khimar","celana","jaket","hoodie","kaos","tas wanita","tas selempang","ransel","sepatu","sandal","outfit","dress","rok","lebaran","idul fitri","idulfitri","ramadan","ramadhan","mukena","sarung","wadimor","atlas","sajadah","peci","songkok","kopiah","kaftan","abaya","sarimbit","couple keluarga","baju muslim","kurta","qurta","jubbah","jubah","thobe","kemko","baju takwa","baju taqwa","manset","inner dress","outer brokat","brukat","crinkle","ceruty","voal","bergo","mukena travel","mukena dewasa","mukena anak","bhs","gajah duduk","mangga","sapphire","ardiles","tasbih","sajadah travel","sajadah turki","peci rajut","songkok nasional","flatshoes","flat shoes","heels","wedges","loafers","selop","sandal kulit","tote bag","shoulder bag","sling bag","nastar","kastengel","kaastengels","putri salju","lidah kucing","sagu keju","kue semprit","kue kacang","kue lebaran","kue kering","cookies lebaran","kacang bawang","kacang mete","kacang mede","emping","rengginang","kurma","ajwa","sukari","medjool","khalas","tunisia","coklat arab","cokelat arab","kismis","arabian mix","sirup","marjan","abc squash","nata de coco","kolang kaling","selasih","hampers lebaran","hampers kue","parcel lebaran","parsel lebaran","toples kue","toples lebaran","toples kedap")'
-          skin_tuple = '("skincare","serum","sunscreen","suncsreen","sun screen","sunblock","spf 30","spf 40","spf 50","pa+++","sun stick","moisturizer","ceramide","niacinamide","sabun","toner","essence","cream","krim","lotion","facial","masker","parfum","lip tint","lip cream","lip balm","lip gloss","cleanser","micellar","body wash","body lotion","body scrub","lulur","deodorant","deodoran","shampoo","sampo","conditioner","mist","edp","edt","salicylic","hyaluronic","retinol","centella","cica","panthenol","glycolic","vitamin c","face wash","facial wash","gel cleanser","peeling","exfoliating","sheet mask","clay mask","sleeping mask","eye cream","acne patch","spot gel","setting spray","body serum","body butter","hand cream","lip serum","lip mask")'
+          if "def _pakaya_dedup_catalog(" not in bot:
+              bot = helper + "\n\n" + bot
+              bot = re.sub(
+                  r"json\.dump\(\s*([a-zA-Z_]\w*)\s*,\s*([^,\)]+)",
+                  r"json.dump(_pakaya_dedup_catalog(\1) if isinstance(\1, list) else \1, \2",
+                  bot,
+              )
+              with open("bot.py", "w", encoding="utf-8") as f:
+                  f.write(bot)
+              changed.append("bot.py")
+              print("bot.py: pengunci deduplikasi dan urutan nomor tertinggi dipasang")
 
-          bot, n_rain = re.subn(r'^([ \t]*)rain_kw\s*=\s*\([^\n]*\)', lambda m: f"{m.group(1)}rain_kw = {rain_tuple}", bot, flags=re.MULTILINE)
-          bot, n_outfit = re.subn(r'^([ \t]*)outfit_kw\s*=\s*\([^\n]*\)', lambda m: f"{m.group(1)}outfit_kw = {outfit_tuple}", bot, flags=re.MULTILINE)
-          bot, n_skin = re.subn(r'^([ \t]*)skin_kw\s*=\s*\([^\n]*\)', lambda m: f"{m.group(1)}skin_kw = {skin_tuple}", bot, flags=re.MULTILINE)
-
-          print(f"Diperbarui -> rain_kw: {n_rain}, outfit_kw: {n_outfit}, skin_kw: {n_skin}")
-          if (n_rain + n_outfit + n_skin) == 0:
-              raise SystemExit("Tidak ada baris rain_kw/outfit_kw/skin_kw satu baris yang cocok.")
-
-          with open("bot.py", "w", encoding="utf-8") as f:
-              f.write(bot)
+          print("File berubah:", changed)
           EOF
           python3 -m py_compile bot.py
       - name: Simpan Perubahan ke Repo
         run: |
           git config user.name "KatalogBot"
           git config user.email "bot@katalogpilihan.id"
-          git add bot.py
-          git diff --staged --quiet || git commit -m "Sinkronkan kata kunci lengkap 3 niche ke pick_ready_row_by_wib_schedule"
+          git add -A
+          git diff --staged --quiet || git commit -m "Hapus kartu sisa #027/#028 dan kunci deduplikasi katalog di bot.py"
           git pull --rebase origin main
           git push
