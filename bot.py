@@ -1,3 +1,27 @@
+def _pakaya_dedup_catalog(items):
+    seen = {}
+    order = []
+    for it in items:
+        if not isinstance(it, dict):
+            k = f"raw_{len(order)}"
+            order.append(k)
+            seen[k] = it
+            continue
+        raw_id = str(it.get("id") or it.get("kode") or it.get("code") or "").strip().lower().replace("prod_", "").lstrip("#")
+        key = raw_id.zfill(3) if raw_id.isdigit() else str(it.get("nama_produk") or it.get("title") or id(it)).strip().lower()
+        if key not in seen:
+            order.append(key)
+        seen[key] = it
+    out = [seen[k] for k in order]
+    def _sort_num(x):
+        if not isinstance(x, dict):
+            return -1
+        s = str(x.get("id") or x.get("kode") or x.get("code") or "").strip().lower().replace("prod_", "").lstrip("#")
+        return int(s) if s.isdigit() else -1
+    out.sort(key=_sort_num, reverse=True)
+    return out
+
+
 def _pakaya_write_timestamp(ws, row_num):
     try:
         from datetime import datetime, timezone, timedelta
