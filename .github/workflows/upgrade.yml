@@ -117,7 +117,7 @@ jobs:
           '''
 
           pattern = r"def generate_github_pages_catalog\(.*?(?=\ndef generate_ai_script\()"
-          bot, count = re.subn(pattern, new_fn + "\n\n", bot, count=1, flags=re.DOTALL)
+          bot, count = re.subn(pattern, lambda _: new_fn + "\n\n", bot, count=1, flags=re.DOTALL)
           if count != 1:
               raise SystemExit("Fungsi generate_github_pages_catalog tidak cocok untuk diganti.")
 
