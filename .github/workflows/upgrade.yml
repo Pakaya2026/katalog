@@ -1,123 +1,29 @@
-name: Bersihkan Katalog Kembar dan Kunci Nomor Unik
+name: Lihat Kode Penulis Katalog di bot.py
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  clean-and-lock-catalog:
+  inspect-writer:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Hapus 2 Kartu Sisa dan Tambal bot.py
+      - name: Cetak File Repo dan Fungsi Penulis Katalog
         run: |
           python3 - << 'EOF'
-          import os, re, json
+          import os, re
 
-          target_titles = (
-              "rubika jas hujan ponco dan stelan ponco celana",
-              "aimon jas hujan pria wanita tebal warna pastel",
-          )
+          print("=== DAFTAR FILE ===")
+          for f in sorted(os.listdir(".")):
+              if not f.startswith("."):
+                  print(" -", f)
 
-          def is_stale(text):
-              low = text.lower()
-              return any(t in low for t in target_titles)
-
-          changed = []
-
-          for fname in sorted(os.listdir(".")):
-              if not fname.endswith(".json") or fname == "copy_pack.json":
-                  continue
-              try:
-                  with open(fname, "r", encoding="utf-8") as f:
-                      data = json.load(f)
-              except Exception:
-                  continue
-              if isinstance(data, list):
-                  new_data = [item for item in data if not is_stale(json.dumps(item, ensure_ascii=False))]
-                  if len(new_data) != len(data):
-                      with open(fname, "w", encoding="utf-8") as f:
-                          json.dump(new_data, f, ensure_ascii=False, indent=2)
-                      changed.append(fname)
-                      print(f"{fname}: dihapus {len(data) - len(new_data)} entri sisa")
-              elif isinstance(data, dict):
-                  mod = False
-                  for k, v in list(data.items()):
-                      if isinstance(v, list):
-                          nv = [item for item in v if not is_stale(json.dumps(item, ensure_ascii=False))]
-                          if len(nv) != len(v):
-                              data[k] = nv
-                              mod = True
-                              print(f"{fname}[{k}]: dihapus {len(v) - len(nv)} entri sisa")
-                  if mod:
-                      with open(fname, "w", encoding="utf-8") as f:
-                          json.dump(data, f, ensure_ascii=False, indent=2)
-                      changed.append(fname)
-
-          if os.path.exists("index.html"):
-              with open("index.html", "r", encoding="utf-8") as f:
-                  html = f.read()
-              orig_html = html
-              for tag in ("article", "div", "li", "section"):
-                  pat = re.compile(rf"<{tag}\b[^>]*>(?:(?!</?{tag}\b).)*?</{tag}>\s*", re.DOTALL | re.IGNORECASE)
-                  html = pat.sub(lambda m: "" if (is_stale(m.group(0)) and ("#027" in m.group(0) or "#028" in m.group(0))) else m.group(0), html)
-              if html != orig_html:
-                  with open("index.html", "w", encoding="utf-8") as f:
-                      f.write(html)
-                  changed.append("index.html")
-                  print("index.html: blok kartu sisa #027/#028 dihapus")
-
-          helper = '''def _pakaya_dedup_catalog(items):
-              seen = {}
-              order = []
-              for it in items:
-                  if not isinstance(it, dict):
-                      k = f"raw_{len(order)}"
-                      order.append(k)
-                      seen[k] = it
-                      continue
-                  raw_id = str(it.get("id") or it.get("kode") or it.get("code") or "").strip().lower().replace("prod_", "").lstrip("#")
-                  key = raw_id.zfill(3) if raw_id.isdigit() else str(it.get("nama_produk") or it.get("title") or id(it)).strip().lower()
-                  if key not in seen:
-                      order.append(key)
-                  seen[key] = it
-              out = [seen[k] for k in order]
-              def _sort_num(x):
-                  if not isinstance(x, dict):
-                      return -1
-                  s = str(x.get("id") or x.get("kode") or x.get("code") or "").strip().lower().replace("prod_", "").lstrip("#")
-                  return int(s) if s.isdigit() else -1
-              out.sort(key=_sort_num, reverse=True)
-              return out
-          '''
-
+          print("\n=== BARIS KATALOG / HTML / NOMOR DI bot.py ===")
           with open("bot.py", "r", encoding="utf-8") as f:
-              bot = f.read()
-
-          if "def _pakaya_dedup_catalog(" not in bot:
-              bot = helper + "\n\n" + bot
-              bot = re.sub(
-                  r"json\.dump\(\s*([a-zA-Z_]\w*)\s*,\s*([^,\)]+)",
-                  r"json.dump(_pakaya_dedup_catalog(\1) if isinstance(\1, list) else \1, \2",
-                  bot,
-              )
-              with open("bot.py", "w", encoding="utf-8") as f:
-                  f.write(bot)
-              changed.append("bot.py")
-              print("bot.py: pengunci deduplikasi dan urutan nomor tertinggi dipasang")
-
-          print("File berubah:", changed)
+              lines = f.readlines()
+          for i, line in enumerate(lines, 1):
+              if re.search(r"(index\.html|katalog|catalog|products|\.js|\.json|write\(|dump\(|Beli di Shopee|Cek harga promo)", line, re.I):
+                  print(f"{i}: {line.rstrip()}")
           EOF
-          python3 -m py_compile bot.py
-      - name: Simpan Perubahan ke Repo
-        run: |
-          git config user.name "KatalogBot"
-          git config user.email "bot@katalogpilihan.id"
-          git add -A
-          git diff --staged --quiet || git commit -m "Hapus kartu sisa #027/#028 dan kunci deduplikasi katalog di bot.py"
-          git pull --rebase origin main
-          git push
