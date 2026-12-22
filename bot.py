@@ -634,7 +634,7 @@ def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
     ])
 
     script = f"{pembuka} {isi} {penutup}"
-    judul = f"{_pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[0]} {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
+    judul = f"{_pakaya_niche_copy(no_katalog, nama_produk, '')[0]} {nama_produk[:42]} #shorts" if nama_produk else f"{hook_text[:42]} #shorts"
     komentar = random.choice([
         f"Jujur menurut kalian {nama_pendek} ini beneran kepake tiap hari atau cuma lucu doang? (Kode #{no_katalog} ada di link bio ya)",
         f"Tim yang udah pernah pakai {nama_pendek}, spill dong awet gak? (Detail nomor #{no_katalog} cek di link bio)",
@@ -646,39 +646,28 @@ def build_fallback_hook_and_script(nama_produk, keunggulan, no_katalog):
     return {"hook": hook_text, "hook_layar": hook_text, "deskripsi": script, "judul": judul, "narasi": script, "script": script, "komentar_pancingan": komentar}
 
 def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.html"):
-    import html as _html, re as _re
-    if not all_sheet_rows:
+    import html as _html
+    if not all_sheet_rows or len(all_sheet_rows) < 2:
         return
 
-    def _get_cell(row, key, default=""):
+    def _cell(row, key):
         idx = col_map.get(key)
-        if idx is None:
-            return default
-        pos = idx - 1 if idx >= 1 else idx
-        if 0 <= pos < len(row):
-            return str(row[pos]).strip()
-        return default
+        if idx is None or idx < 0 or idx >= len(row):
+            return ""
+        return str(row[idx]).strip()
 
     by_num = {}
     for idx, row in enumerate(all_sheet_rows[1:], start=2):
-        status = _get_cell(row, "status").lower()
-        if status != "uploaded":
+        if _cell(row, "status").lower() != "uploaded":
             continue
-        raw_id = _get_cell(row, "id")
-        no_kat = str(extract_catalog_number(raw_id, idx - 1)).strip().lstrip("#").zfill(3)
-        nama = _get_cell(row, "nama") or f"Produk Pilihan #{no_kat}"
-        link = _get_cell(row, "affiliate") or _get_cell(row, "link") or "#"
-        harga = _get_cell(row, "harga") or "Cek harga promo di Shopee"
-        raw_img = _get_cell(row, "gambar") or _get_cell(row, "image") or _get_cell(row, "images")
-        imgs = [u.strip() for u in _re.split(r"[\s,|;]+", raw_img) if u.strip().startswith("http")]
+        no_kat = extract_catalog_number(_cell(row, "id"), idx - 1)
+        nama = clean_truncated_product_title(_cell(row, "nama_produk")) or f"Produk Pilihan #{no_kat}"
+        link = pick_best_affiliate_link(_cell(row, "link_affiliate")) or pick_first_valid_url(_cell(row, "link_toko")) or "#"
+        harga = _cell(row, "harga_promo") or "Cek harga promo di Shopee"
+        imgs = pick_all_valid_urls(_cell(row, "image_url"), max_items=1)
         img_url = imgs[0] if imgs else ""
-        by_num[int(no_kat)] = {
-            "no": no_kat,
-            "nama": nama,
-            "link": link,
-            "harga": harga,
-            "img": img_url,
-        }
+        num_key = int(no_kat) if str(no_kat).isdigit() else idx
+        by_num[num_key] = {"no": str(no_kat).zfill(3), "nama": nama, "link": link, "harga": harga, "img": img_url}
 
     items = [by_num[k] for k in sorted(by_num.keys(), reverse=True)]
     cards = []
@@ -700,9 +689,8 @@ def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.ht
     html_doc = (
         '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>Katalog Produk Pilihan</title>'
-        '<style>'
-        '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;padding:20px}'
+        '<title>Katalog Produk Pilihan</title><style>'
+        '*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:20px}'
         'header{max-width:1040px;margin:0 auto 20px;text-align:center}'
         'h1{margin:0 0 6px;font-size:24px}header p{margin:0 0 14px;color:#94a3b8;font-size:14px}'
         '#q{width:100%;max-width:460px;padding:11px 14px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:14px}'
@@ -715,18 +703,16 @@ def generate_github_pages_catalog(all_sheet_rows, col_map, output_path="index.ht
         'h2{margin:0 0 8px;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
         '.price{margin:0 0 12px;color:#38bdf8;font-size:13px;font-weight:600}'
         '.btn{margin-top:auto;display:block;text-align:center;background:#ea580c;color:#fff;text-decoration:none;font-weight:700;padding:10px;border-radius:10px;font-size:14px}'
-        '</style></head><body>'
-        '<header><h1>Katalog Produk Pilihan</h1>'
+        '</style></head><body><header><h1>Katalog Produk Pilihan</h1>'
         '<p>Ketik nomor (#) atau nama barang dari video untuk langsung ke Shopee</p>'
-        '<input id="q" type="search" placeholder="Cari #028 atau nama produk..."></header>'
+        '<input id="q" type="search" placeholder="Cari #030 atau nama produk..."></header>'
         f'<main class="grid">{"".join(cards)}</main>'
         '<script>const q=document.getElementById("q");q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll(".card").forEach(c=>{c.style.display=!v||c.dataset.search.includes(v)?"":"none";});});</script>'
         '</body></html>'
     )
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(html_doc)
-    print(f"Halaman katalog web '{output_path}' berhasil diperbarui ({len(items)} produk Uploaded unik).")
-
+    print(f"Katalog diperbarui: {len(items)} produk Uploaded unik.")
 
 
 def generate_ai_script(nama_produk, keunggulan, harga_promo, no_katalog):
@@ -744,7 +730,7 @@ Buat naskah dari data produk berikut:
 
 ATURAN WAJIB:
 1. "hook_layar": maksimal 6 kata HURUF KAPITAL yang bikin orang berhenti scroll (contoh: "STOP BELI JAS HUJAN GAMPANG REMBES!").
-2. "judul": wajib menyebut nama produk utama (contoh: "{_pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[0]} [Nama Produk] #shorts"), maksimal 52 karakter.
+2. "judul": wajib menyebut nama produk utama (contoh: "{_pakaya_niche_copy(no_katalog, nama_produk, '')[0]} [Nama Produk] #shorts"), maksimal 52 karakter.
 3. "narasi": 3 kalimat pendek gaya ngobrol teman sendiri (maksimal 36 kata). Kalimat 1: hook menyentil masalah. Kalimat 2: bukti nyamannya produk ini. Kalimat 3: ajakan klik link katalog di bio profil dan pilih nomor {no_katalog}. DILARANG pakai kata "keunggulan", "fitur", "promo", atau "diskon".
 4. "deskripsi": 2 kalimat cerita singkat pengalaman pakai produk ini (tanpa menyebut harga).
 5. "threads_post": 2 paragraf singkat gaya bercerita untuk Threads (tanpa link di dalamnya).
@@ -1051,7 +1037,7 @@ def auto_reply_youtube_comments(youtube=None, max_videos=5):
                         body={
                             "snippet": {
                                 "parentId": comment_id,
-                                "textOriginal": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[2]
+                                "textOriginal": _pakaya_niche_copy(num_match.group(1) if num_match else "001", vid_item["snippet"].get("title", ""), "")[2]
                             }
                         }
                     ).execute()
@@ -1084,7 +1070,7 @@ def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
     body = {
         "snippet": {
             "title": script_data["judul"],
-            "description": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[1],
+            "description": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)[1],
             "tags": ["shorts", "racunshopee", "shopeehaul", f"produk{no_katalog}"],
             "categoryId": "22"
         },
@@ -1110,7 +1096,7 @@ def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
                     "videoId": video_id,
                     "topLevelComment": {
                         "snippet": {
-                            "textOriginal": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[2]
+                            "textOriginal": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)[2]
                         }
                     }
                 }
@@ -1170,7 +1156,7 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
         with open(video_path, "rb") as vf:
             r = requests.post(
                 f"https://graph-video.facebook.com/v19.0/{page_id}/videos",
-                data={"access_token": token, "description": _pakaya_niche_copy(locals().get('kode_produk') or locals().get('prod_id') or locals().get('id_produk') or locals().get('nomor') or '027', locals().get('nama_produk') or locals().get('title') or '', locals().get('link_affiliate') or locals().get('link_shopee') or locals().get('url') or '')[1]},
+                data={"access_token": token, "description": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)[1]},
                 files={"source": vf},
                 timeout=60
             )
@@ -1285,27 +1271,42 @@ def run_bot():
     target_row_idx = None
     target_data = {}
 
+    valid_records = []
+    valid_row_map = {}
     for idx, row in enumerate(all_rows[1:], start=2):
         def get_c(key):
             c_i = col_map[key]
             return row[c_i].strip() if c_i < len(row) else ""
-
         if get_c("status").lower() == "ready":
             aff = pick_best_affiliate_link(get_c("link_affiliate"))
             if not aff:
                 print(f"[SKIP BARIS {idx}] Status Ready tapi link_affiliate belum diisi link pendek Shopee.")
                 continue
-            target_row_idx = idx
-            target_data = {
+            rec_obj = {
                 "id": get_c("id"),
-                "nama": clean_truncated_product_title(get_c("nama_produk")),
-                "keunggulan": clean_text(get_c("keunggulan")),
-                "harga": get_c("harga_promo"),
-                "link_toko": pick_first_valid_url(get_c("link_toko")),
-                "affiliate": aff,
-                "image_urls": pick_all_valid_urls(get_c("image_url"), max_items=6)
+                "nama_produk": get_c("nama_produk"),
+                "nama": get_c("nama_produk"),
+                "keunggulan": get_c("keunggulan"),
+                "harga_promo": get_c("harga_promo"),
+                "link_toko": get_c("link_toko"),
+                "link_affiliate": aff,
+                "image_url": get_c("image_url"),
+                "status": "Ready",
             }
-            break
+            valid_records.append(rec_obj)
+            valid_row_map[id(rec_obj)] = idx
+    _, chosen_rec = pick_ready_row_by_wib_schedule(valid_records)
+    if chosen_rec is not None:
+        target_row_idx = valid_row_map[id(chosen_rec)]
+        target_data = {
+            "id": chosen_rec["id"],
+            "nama": clean_truncated_product_title(chosen_rec["nama_produk"]),
+            "keunggulan": clean_text(chosen_rec["keunggulan"]),
+            "harga": chosen_rec["harga_promo"],
+            "link_toko": pick_first_valid_url(chosen_rec["link_toko"]),
+            "affiliate": chosen_rec["link_affiliate"],
+            "image_urls": pick_all_valid_urls(chosen_rec["image_url"], max_items=6),
+        }
 
     if not target_row_idx:
         print("Tidak ada baris berstatus 'Ready' yang siap diproses saat ini.")
