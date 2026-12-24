@@ -1378,6 +1378,11 @@ def run_bot():
     sheet.update_cell(target_row_idx, col_map["status"] + 1, "Uploaded")
     _pakaya_write_timestamp(sheet, target_row_idx)
     all_rows[target_row_idx - 1][col_map["status"]] = "Uploaded"
+    if "timestamp" in col_map and col_map["timestamp"] < len(all_rows[target_row_idx - 1]):
+        from datetime import datetime, timezone, timedelta
+        all_rows[target_row_idx - 1][col_map["timestamp"]] = (
+            datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")
+        )
     print(f"Status baris {target_row_idx} berhasil diubah menjadi 'Uploaded'!")
 
     all_rows = sort_and_tidy_sheet_rows(sheet, all_rows, col_map)
