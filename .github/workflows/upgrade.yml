@@ -21,35 +21,16 @@ jobs:
           p = pathlib.Path("bot.py")
           src = p.read_text(encoding="utf-8")
 
-          anchor = '    all_rows[target_row_idx - 1][col_map["status"]] = "Uploaded"\n'
-          marker_idx = src.find(anchor)
-          if marker_idx == -1:
-              print("ERROR: Baris status Uploaded tidak ditemukan.")
+          old = "_pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)[1]"
+          new = "_pakaya_niche_copy(no_katalog, script_data.get('judul', ''), affiliate_link)[1]"
+          if old not in src:
+              print("ERROR: Baris catalog_url tidak ditemukan.")
               sys.exit(1)
 
-          after = marker_idx + len(anchor)
-          end_marker = '    print(f"Status baris {target_row_idx}'
-          end_idx = src.find(end_marker, after)
-          if end_idx == -1:
-              print("ERROR: Baris print status tidak ditemukan.")
-              sys.exit(1)
-
-          fix_block = (
-              '    if "timestamp" in col_map:\n'
-              '        from datetime import datetime, timezone, timedelta\n'
-              '        ts_col = col_map["timestamp"]\n'
-              '        row_mem = all_rows[target_row_idx - 1]\n'
-              '        while len(row_mem) <= ts_col:\n'
-              '            row_mem.append("")\n'
-              '        ts_val = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S WIB")\n'
-              '        row_mem[ts_col] = ts_val\n'
-              '        sheet.update_cell(target_row_idx, ts_col + 1, ts_val)\n'
-          )
-
-          new_src = src[:after] + fix_block + src[end_idx:]
+          new_src = src.replace(old, new, 1)
           p.write_text(new_src, encoding="utf-8")
           py_compile.compile(str(p), doraise=True)
-          print("OK: bot.py diperbarui dan lolos cek sintaks.")
+          print("OK: catalog_url diganti menjadi affiliate_link dan lolos cek sintaks.")
           EOF
 
       - name: Commit patched bot.py
@@ -58,6 +39,6 @@ jobs:
           git config user.email "bot@example.invalid"
           git diff --quiet && echo "Tidak ada perubahan." || (
             git add bot.py
-            git commit -m "Perpanjang row_mem dan tulis timestamp WIB langsung"
+            git commit -m "Perbaiki variabel affiliate_link pada upload_to_facebook_reels"
             git push
           )
