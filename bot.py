@@ -1070,7 +1070,7 @@ def upload_to_youtube(video_path, script_data, no_katalog, catalog_url):
     body = {
         "snippet": {
             "title": script_data["judul"],
-            "description": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)[1],
+            "description": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), affiliate_link)[1],
             "tags": ["shorts", "racunshopee", "shopeehaul", f"produk{no_katalog}"],
             "categoryId": "22"
         },
