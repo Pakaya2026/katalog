@@ -1156,7 +1156,7 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
         with open(video_path, "rb") as vf:
             r = requests.post(
                 f"https://graph-video.facebook.com/v19.0/{page_id}/videos",
-                data={"access_token": token, "description": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), catalog_url)[1]},
+                data={"access_token": token, "description": _pakaya_niche_copy(no_katalog, script_data.get('judul', ''), affiliate_link)[1]},
                 files={"source": vf},
                 timeout=60
             )
