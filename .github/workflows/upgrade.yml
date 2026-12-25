@@ -21,40 +21,43 @@ jobs:
           p = pathlib.Path("bot.py")
           src = p.read_text(encoding="utf-8")
 
-          target = (
-              '    sheet.update_cell(target_row_idx, col_map["status"] + 1, "Uploaded")\n'
-              '    _pakaya_write_timestamp(sheet, target_row_idx)\n'
-              '    all_rows[target_row_idx - 1][col_map["status"]] = "Uploaded"\n'
-          )
-
-          replacement = (
-              target
-              + '    if "timestamp" in col_map and col_map["timestamp"] < len(all_rows[target_row_idx - 1]):\n'
-              + '        from datetime import datetime, timezone, timedelta\n'
-              + '        all_rows[target_row_idx - 1][col_map["timestamp"]] = (\n'
-              + '            datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")\n'
-              + '        )\n'
-          )
-
-          if 'all_rows[target_row_idx - 1][col_map["timestamp"]]' in src:
-              print("Sudah pernah ditambal sebelumnya, tidak ada perubahan.")
-              sys.exit(0)
-
-          if src.count(target) != 1:
-              print(f"ERROR: Pola target ditemukan {src.count(target)} kali, batal mengubah bot.py.")
+          anchor = '    all_rows[target_row_idx - 1][col_map["status"]] = "Uploaded"\n'
+          marker_idx = src.find(anchor)
+          if marker_idx == -1:
+              print("ERROR: Baris status Uploaded tidak ditemukan.")
               sys.exit(1)
 
-          p.write_text(src.replace(target, replacement, 1), encoding="utf-8")
+          after = marker_idx + len(anchor)
+          end_marker = '    print(f"Status baris {target_row_idx}'
+          end_idx = src.find(end_marker, after)
+          if end_idx == -1:
+              print("ERROR: Baris print status tidak ditemukan.")
+              sys.exit(1)
+
+          fix_block = (
+              '    if "timestamp" in col_map:\n'
+              '        from datetime import datetime, timezone, timedelta\n'
+              '        ts_col = col_map["timestamp"]\n'
+              '        row_mem = all_rows[target_row_idx - 1]\n'
+              '        while len(row_mem) <= ts_col:\n'
+              '            row_mem.append("")\n'
+              '        ts_val = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S WIB")\n'
+              '        row_mem[ts_col] = ts_val\n'
+              '        sheet.update_cell(target_row_idx, ts_col + 1, ts_val)\n'
+          )
+
+          new_src = src[:after] + fix_block + src[end_idx:]
+          p.write_text(new_src, encoding="utf-8")
           py_compile.compile(str(p), doraise=True)
-          print("OK: bot.py berhasil ditambal dan lolos cek sintaks.")
+          print("OK: bot.py diperbarui dan lolos cek sintaks.")
           EOF
 
       - name: Commit patched bot.py
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "bot@example.invalid"
-          git diff --quiet && echo "Tidak ada perubahan untuk di-commit." || (
+          git diff --quiet && echo "Tidak ada perubahan." || (
             git add bot.py
-            git commit -m "Sync timestamp ke all_rows sebelum sort_and_tidy_sheet_rows"
+            git commit -m "Perpanjang row_mem dan tulis timestamp WIB langsung"
             git push
           )
