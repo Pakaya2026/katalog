@@ -1164,6 +1164,8 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
         res = r.json()
         vid_id = res.get("id")
         print(f"[FACEBOOK] Status: {r.status_code} | ID: {vid_id}")
+        if not vid_id:
+            print(f"[FACEBOOK DETAIL] {res}")
         if vid_id and affiliate_link:
             time.sleep(random.uniform(5.0, 10.0))
             fb_openers = [
