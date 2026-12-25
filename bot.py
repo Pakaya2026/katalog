@@ -574,7 +574,8 @@ def get_column_map(header_row):
         "link_toko": 4,
         "link_affiliate": 5,
         "image_url": 6,
-        "status": 7
+        "status": 7,
+        "timestamp": 8
     }
     col_map = default_map.copy()
     for idx, raw_name in enumerate(header_row):
