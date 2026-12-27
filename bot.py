@@ -1170,6 +1170,9 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
             time.sleep(random.uniform(5.0, 10.0))
             fb_openers = [
                 f"Buat yang gak mau kehabisan stok promo #{no_katalog}, gass mampir kesini ya 👇",
+                f"Lagi diskon gila-gilaan, buruan cek #{no_katalog} kamu dapet berapa? 👇",
+                f"Mumpung lagi banyak voucher, cek #{no_katalog} siapa tau lagi hoki! 👇",
+                f"Kamu pengen yang sat-set, gass #{no_katalog} biasanya gak pake lama! 👇",
                 f"Baru ngeh #{no_katalog} aslinya begini 👇",
                 f"Kira-kira #{no_katalog} segitu kemahalan gak 👇",
                 f"Yang beli #{no_katalog} biasanya abis liat reviewnya 👇",
