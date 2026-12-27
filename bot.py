@@ -1194,7 +1194,8 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
                 f"Bandingin foto video sama asli #{no_katalog} 👇",
                 f"Sekilas biasa, coba buka #{no_katalog} pasti ngeh 👇",
             ]
-            komentar_fb = f"{random.choice(fb_openers)}\n{affiliate_link}"
+            idx_fb = int("".join(filter(str.isdigit, str(no_katalog))) or 0) % len(fb_openers)
+            komentar_fb = f"{fb_openers[idx_fb]}\n{affiliate_link}"
             host_graph = "graph" + ".facebook.com"
             url_komen = f"https://{host_graph}/v19.0/{vid_id}/comments"
             res_komen = requests.post(
