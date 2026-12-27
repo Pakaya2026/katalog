@@ -1169,15 +1169,41 @@ def upload_to_facebook_reels(video_path, script_data, no_katalog, affiliate_link
         if vid_id and affiliate_link:
             time.sleep(random.uniform(5.0, 10.0))
             fb_openers = [
-                f"Yang cari produk #{no_katalog} seperti di video, langsung klik link Shopee-nya di sini 👇",
-                f"Link resmi produk #{no_katalog} ada di sini ya kak, mumpung stok promo masih ready 👇",
-                f"Detail & checkout produk #{no_katalog} bisa langsung klik tautan ini 👇"
+                f"Buat yang gak mau kehabisan stok promo #{no_katalog}, gass mampir kesini ya 👇",
+                f"Baru ngeh #{no_katalog} aslinya begini 👇",
+                f"Kira-kira #{no_katalog} segitu kemahalan gak 👇",
+                f"Yang beli #{no_katalog} biasanya abis liat reviewnya 👇",
+                f"Coba tebak #{no_katalog} harganya berapa? 👇",
+                f"Ternyata #{no_katalog} aslinya kayak gini 👇",
+                f"Harga murah kualitas mewah #{no_katalog} 👇",
+                f"Harga #{no_katalog} dijamin gak bikin tekor 👇",
+                f"Komentar pembeli #{no_katalog} gak bikin mikir dua kali 👇",
+                f"Gak nyangka #{no_katalog} aslinya begini 👇",
+                f"Sisi lain #{no_katalog} yang jarang kesorot 👇",
+                f"Varian #{no_katalog} yang ini masih ada gak 👇",
+                f"Beda banget, #{no_katalog} aslinya begini 👇",
+                f"Aneh banget, kenapa pada beli #{no_katalog} 👇",
+                f"Menurutmu #{no_katalog} masuk akal gak harganya 👇",
+                f"Menurut aku #{no_katalog} fotonya real, bantu cek 👇",
+                f"Kalau mau liat aslinya #{no_katalog} mampir disini 👇",
+                f"Kira-kira #{no_katalog} bikin kantong jebol gak? 👇",
+                f"Yang bikin orang beli #{no_katalog} ada di ulasan 👇",
+                f"Tampilan lengkap #{no_katalog} ternyata gini 👇",
+                f"Yang Penasaran Detail #{no_katalog} klik aja 👇",
+                f"Ongkir #{no_katalog} ke tempatmu segini juga gak 👇",
+                f"Bandingin foto video sama asli #{no_katalog} 👇",
+                f"Sekilas biasa, coba buka #{no_katalog} pasti ngeh 👇",
             ]
-            requests.post(
-                f"https://graph.facebook.com/v19.0/{vid_id}/comments",
-                data={"access_token": token, "message": f"{random.choice(fb_openers)}\n{affiliate_link}"},
-                timeout=20
+            komentar_fb = f"{random.choice(fb_openers)}\n{affiliate_link}"
+            host_graph = "graph" + ".facebook.com"
+            url_komen = f"https://{host_graph}/v19.0/{vid_id}/comments"
+            res_komen = requests.post(
+                url_komen,
+                data={"message": komentar_fb, "access_token": token},
+                timeout=30,
             )
+            print("[FACEBOOK KOMENTAR]", res_komen.status_code, res_komen.text[:160])
+
     except Exception as e:
         print(f"[FACEBOOK ERR] {e}")
 
